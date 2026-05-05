@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareLink TB – ICM Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#c0392b;--red-dark:#a93226;--white:#fff;--bg:#f5f0f0}
+body{font-family:'Inter',sans-serif;background:var(--bg);display:flex;height:100vh;overflow:hidden}
+
+/* ══ SIDEBAR ══ */
+.sidebar{width:195px;min-width:195px;background:var(--red);display:flex;flex-direction:column;height:100vh;overflow-y:auto;overflow-x:hidden;position:fixed;left:0;top:0;z-index:200;transition:transform .3s ease}
+.sidebar-logo{display:flex;align-items:center;gap:8px;padding:18px 20px 14px;color:#fff;font-size:17px;font-weight:700}
+.sidebar-logo svg{width:26px;height:26px;flex-shrink:0}
+.sidebar-emblem{display:flex;justify-content:center;padding:10px 0 18px}
+.sidebar-emblem svg{width:110px;height:110px}
+.nav-list{list-style:none;padding:0 10px;flex:1}
+.nav-list li a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.78);text-decoration:none;font-size:13.5px;font-weight:500;transition:background .15s,color .15s;cursor:pointer}
+.nav-list li a svg{width:18px;height:18px;flex-shrink:0}
+.nav-list li a:hover,.nav-list li.active>a{background:rgba(255,255,255,.18);color:#fff}
+.sidebar-bottom{padding:10px 10px 18px;border-top:1px solid rgba(255,255,255,.15);margin-top:auto}
+.sidebar-bottom a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.78);text-decoration:none;font-size:13.5px;font-weight:500;transition:background .15s;cursor:pointer}
+.sidebar-bottom a svg{width:18px;height:18px}
+.sidebar-bottom a:hover{background:rgba(255,255,255,.18);color:#fff}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}
+.sidebar-overlay.visible{display:block}
+
+/* ══ MAIN ══ */
+.main{margin-left:195px;flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ══ TOPBAR ══ */
+.topbar{background:#fff;border-bottom:1px solid #e8e0e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:62px;flex-shrink:0;position:relative}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.hamburger-btn{display:none;background:none;border:none;cursor:pointer;color:var(--red);padding:4px}
+.hamburger-btn svg{width:22px;height:22px}
+.topbar h1{font-size:18px;font-weight:600;color:#1a1a1a}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.notif-btn{background:none;border:none;cursor:pointer;color:var(--red);padding:4px;position:relative}
+.notif-btn svg{width:22px;height:22px}
+.notif-badge{position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:#e74c3c;border:2px solid #fff;display:none}
+.user-info{display:flex;align-items:center;gap:10px;cursor:pointer}
+.user-text{text-align:right}
+.user-name{font-size:13px;font-weight:600;color:#1a1a1a}
+.user-role{font-size:11px;color:#888}
+.user-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#e8e0e0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-avatar svg{width:30px;height:30px}
+.user-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* ── NOTIF PANEL ── */
+.notif-panel{display:none;position:absolute;top:66px;right:20px;width:320px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);z-index:300;border:1px solid #f0eaea}
+.notif-panel.visible{display:block}
+.notif-panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #f5f0f0}
+.notif-panel-title{font-size:14px;font-weight:700;color:#1a1a1a}
+.notif-mark-read{font-size:11.5px;color:var(--red);font-weight:600;cursor:pointer;border:none;background:none;font-family:'Inter',sans-serif}
+.notif-list{max-height:280px;overflow-y:auto}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid #faf5f5;cursor:pointer;transition:background .1s}
+.notif-item:hover{background:#fdf8f8}
+.notif-item.unread{background:#fff8f8}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px}
+.notif-dot.read{background:#e0e0e0}
+.notif-item-content{flex:1}
+.notif-item-title{font-size:12.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px}
+.notif-item-body{font-size:11.5px;color:#888;line-height:1.4}
+.notif-item-time{font-size:10.5px;color:#bbb;margin-top:3px}
+.notif-panel-footer{padding:10px 16px;text-align:center;border-top:1px solid #f5f0f0}
+.notif-panel-footer a{font-size:12px;color:var(--red);font-weight:600;cursor:pointer}
+
+/* ══ PAGES ══ */
+.page{display:none;overflow-y:auto;height:calc(100vh - 62px)}
+.page.active{display:flex;flex-direction:column}
+
+/* ══ COMMON TOOLBAR ══ */
+.page-toolbar{background:#fff;border-bottom:1px solid #e8e0e0;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.toolbar-search{display:flex;align-items:center;gap:8px;border:1.5px solid #e8e0e0;border-radius:8px;padding:9px 14px;background:#fff;flex:1;min-width:200px;max-width:340px}
+.toolbar-search svg{width:15px;height:15px;color:#aaa;flex-shrink:0}
+.toolbar-search input{border:none;outline:none;font-size:13px;font-family:'Inter',sans-serif;width:100%}
+.toolbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.btn-primary{display:flex;align-items:center;gap:7px;background:var(--red);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;white-space:nowrap}
+.btn-primary:hover{background:var(--red-dark)}
+.btn-primary svg{width:16px;height:16px}
+.btn-secondary{display:flex;align-items:center;gap:7px;background:#fff;color:#555;border:1.5px solid #e8e0e0;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s;white-space:nowrap}
+.btn-secondary:hover{border-color:var(--red);color:var(--red)}
+.btn-secondary svg{width:15px;height:15px}
+
+/* ══ DASHBOARD ══ */
+.dash-scroll{overflow-y:auto;flex:1;padding:24px;display:flex;flex-direction:column;gap:20px}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:#fff;border-radius:12px;padding:20px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;transition:box-shadow .2s,transform .1s;border:1.5px solid transparent}
+.stat-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-1px)}
+.stat-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon.blue{background:#eef2ff}.stat-icon.green{background:#edfaf3}.stat-icon.red{background:#fef0f0}.stat-icon.yellow{background:#fef9e7}
+.stat-icon svg{width:26px;height:26px}
+.stat-info{display:flex;flex-direction:column}
+.stat-label{font-size:11.5px;color:#888;font-weight:500}
+.stat-value{font-size:28px;font-weight:700;color:#1a1a1a;line-height:1.15}
+.stat-sub{font-size:11px;color:var(--red);font-weight:600;margin-top:2px}
+.dash-mid{display:grid;grid-template-columns:1fr 340px;gap:18px}
+.dash-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.dash-card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid #f5f0f0}
+.dash-card-title{font-size:15px;font-weight:700;color:#1a1a1a}
+.view-all-btn{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--red);font-weight:600;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif}
+.view-all-btn svg{width:13px;height:13px}
+.act-list{list-style:none}
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:11px 20px;border-bottom:1px solid #f8f2f2;cursor:pointer;transition:background .15s;border-radius:8px;margin:0 4px}
+.act-item:last-child{border-bottom:none}
+.act-item:hover{background:#fdf5f5}
+.act-icon-wrap{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.act-icon-wrap.red{background:#fef0f0}.act-icon-wrap.green{background:#edfaf3}.act-icon-wrap.blue{background:#eef2ff}.act-icon-wrap.yellow{background:#fef9e7}
+.act-icon-wrap svg{width:16px;height:16px}
+.act-body{flex:1}
+.act-title{font-size:13px;color:#1a1a1a;font-weight:500}
+.act-title strong{font-weight:700}
+.act-meta{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:#aaa}
+.act-tag{font-size:10px;font-weight:700;color:var(--red);letter-spacing:.3px}
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.shortcut-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fdf8f8;border:1.5px solid #f0eaea;border-radius:10px;padding:18px 10px;cursor:pointer;transition:border-color .2s,background .2s;font-family:'Inter',sans-serif}
+.shortcut-btn:hover{border-color:var(--red);background:#fef0f0}
+.shortcut-btn svg{width:24px;height:24px;color:var(--red)}
+.shortcut-btn span{font-size:12px;font-weight:600;color:#555;text-align:center}
+.dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mini-list{list-style:none}
+.mini-row{display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid #f8f2f2;cursor:pointer;transition:background .1s}
+.mini-row:hover{background:#fdf8f8}
+.mini-row:last-child{border-bottom:none}
+.mini-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.mini-badge.active{background:#edfaf3;color:#27ae60}
+.mini-badge.draft{background:#fef9e7;color:#e67e22}
+.mini-badge.completed{background:#f0f0f0;color:#888}
+.mini-prog-name{font-size:13px;font-weight:600;color:#1a1a1a;flex:1}
+.mini-prog-loc{font-size:11.5px;color:#888}
+.mini-count{font-size:13px;font-weight:700;color:var(--red)}
+
+/* ══ PROGRAMS PAGE ══ */
+.prog-page{display:flex;flex-direction:column;height:100%}
+.prog-tabs{display:flex;gap:4px;padding:12px 24px 0;border-bottom:1px solid #e8e0e0;background:#fff;flex-shrink:0}
+.prog-tab{padding:9px 18px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;color:#888;cursor:pointer;border:1.5px solid transparent;border-bottom:none;background:#f5f0f0;transition:color .15s,background .15s}
+.prog-tab.active{background:#fff;color:var(--red);border-color:#e8e0e0}
+.prog-list{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.prog-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 22px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:box-shadow .2s,border-color .2s;border:1.5px solid transparent}
+.prog-card:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);border-color:#f0eaea}
+.prog-card.active-prog{border-color:#fde8e8}
+.prog-info{flex:1;min-width:0}
+.prog-name-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.prog-name{font-size:14px;font-weight:700;color:#1a1a1a}
+.prog-card.active-prog .prog-name{color:var(--red)}
+.prog-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.prog-badge.active{background:#edfaf3;color:#27ae60}
+.prog-badge.draft{background:#fef9e7;color:#e67e22}
+.prog-badge.completed{background:#f0f0f0;color:#888}
+.prog-loc-row{display:flex;align-items:center;gap:5px;font-size:12px;color:#888}
+.prog-loc-row svg{width:13px;height:13px}
+.prog-meta-row{display:flex;align-items:center;gap:28px;flex-shrink:0}
+.prog-meta-item{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#888}
+.prog-meta-item svg{width:14px;height:14px}
+.prog-arrow{color:#aaa}.prog-arrow svg{width:18px;height:18px}
+.prog-badge.archived{background:#f0f0f0;color:#888}
+.prog-badge.archive-pending{background:#fef0f0;color:#c0392b}
+.prog-card-footer{display:flex;align-items:center;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid #f5f0f0}
+.archive-req-btn{display:flex;align-items:center;gap:6px;background:none;border:1.5px solid #e8e0e0;border-radius:7px;padding:6px 13px;font-size:12px;font-weight:600;color:#888;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s,color .15s}
+.archive-req-btn:hover{border-color:#c0392b;color:#c0392b}
+.archive-req-btn svg{width:14px;height:14px}
+.archive-req-btn.pending{border-color:#c0392b;color:#c0392b;background:#fef0f0;cursor:default}
+
+/* ══ PROGRAM MONITOR VIEW ══ */
+.monitor-page{display:flex;flex-direction:column;height:100%}
+.monitor-header{background:#fff;border-radius:12px;margin:20px 24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 22px;flex-shrink:0}
+.monitor-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.monitor-back{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#1a1a1a;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif}
+.monitor-back svg{width:20px;height:20px;color:var(--red)}
+.monitor-sub{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;margin-bottom:10px}
+.monitor-status-row{display:flex;align-items:center;gap:20px;font-size:12.5px;flex-wrap:wrap}
+.active-dot{width:8px;height:8px;border-radius:50%;background:#27ae60;flex-shrink:0}
+.monitor-body{flex:1;overflow-y:auto;padding:16px 24px 24px}
+.monitor-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.monitor-stat-card{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center}
+.monitor-stat-label{font-size:11px;color:#888;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:4px}
+.monitor-stat-val{font-size:26px;font-weight:700;color:#1a1a1a}
+.monitor-stat-val.red{color:var(--red)}
+.monitor-table-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.monitor-table-header{padding:14px 20px;border-bottom:1px solid #f0eaea;display:flex;align-items:center;justify-content:space-between}
+.monitor-table-title{font-size:14px;font-weight:700;color:#1a1a1a}
+.read-only-badge{display:inline-flex;align-items:center;gap:5px;background:#f0f0f0;color:#888;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600}
+.read-only-badge svg{width:12px;height:12px}
+.monitor-table{width:100%;border-collapse:collapse}
+.monitor-table th{font-size:11px;font-weight:700;color:#bbb;padding:10px 18px;text-align:left;letter-spacing:.4px;border-bottom:1px solid #f0eaea}
+.monitor-table td{font-size:13px;color:#444;padding:13px 18px;border-bottom:1px solid #f8f2f2;vertical-align:middle}
+.monitor-table tbody tr:last-child td{border-bottom:none}
+.monitor-table tbody tr:hover{background:#fdf8f8}
+.status-normal{display:inline-block;background:#edfaf3;color:#27ae60;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:700}
+.status-presump{display:inline-block;background:#fef0f0;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:700}
+
+/* ══ FORMS PAGE ══ */
+.forms-list-page{display:flex;flex-direction:column;height:100%}
+.forms-section{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.forms-section-title{font-size:13px;font-weight:700;color:#888;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;padding-left:2px}
+.form-row-card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:box-shadow .2s,border-color .2s;border:1.5px solid transparent}
+.form-row-card:hover{border-color:#f0eaea;box-shadow:0 3px 14px rgba(0,0,0,.08)}
+.form-row-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.form-row-icon.sputum{background:#eef2ff}
+.form-row-icon.ct{background:#edfaf3}
+.form-row-icon svg{width:20px;height:20px}
+.form-row-info{flex:1}
+.form-row-name{font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:2px}
+.form-row-sub{font-size:12px;color:#888}
+.form-row-meta{display:flex;align-items:center;gap:16px;font-size:12px;color:#888;flex-shrink:0}
+.form-row-meta svg{width:13px;height:13px}
+.form-type-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.form-type-pill.sputum{background:#eef2ff;color:#3b82f6}
+.form-type-pill.ct{background:#edfaf3;color:#27ae60}
+.form-row-arrow{color:#aaa}.form-row-arrow svg{width:16px;height:16px}
+
+/* ══ FORM CREATE / MODAL ══ */
+.create-form-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center}
+.create-form-modal.visible{display:flex}
+.create-form-box{background:#fff;border-radius:16px;padding:28px 28px 24px;max-width:440px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.create-form-box h2{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.create-form-box .modal-sub{font-size:13px;color:#888;margin-bottom:22px}
+.cf-label{font-size:11.5px;font-weight:700;color:#555;display:block;margin-bottom:6px;letter-spacing:.3px}
+.cf-input{width:100%;border:1.5px solid #e8e0e0;border-radius:8px;padding:11px 13px;font-size:13.5px;font-family:'Inter',sans-serif;color:#1a1a1a;outline:none;margin-bottom:14px;transition:border-color .2s}
+.cf-input:focus{border-color:var(--red)}
+.cf-select{width:100%;border:1.5px solid #e8e0e0;border-radius:8px;padding:11px 13px;font-size:13.5px;font-family:'Inter',sans-serif;color:#1a1a1a;outline:none;margin-bottom:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;cursor:pointer;transition:border-color .2s}
+.cf-select:focus{border-color:var(--red)}
+.cf-btn-row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.cf-cancel-btn{background:#f0f0f0;color:#555;border:none;border-radius:8px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.cf-create-btn{background:var(--red);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.cf-create-btn:hover{background:var(--red-dark)}
+
+/* ══ FORM DETAIL VIEW (read-only form table) ══ */
+.form-detail-page{display:flex;flex-direction:column;height:100%}
+.form-detail-header{background:#fff;border-radius:12px;margin:20px 24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:16px 22px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.form-detail-back{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#1a1a1a;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif}
+.form-detail-back svg{width:20px;height:20px;color:var(--red)}
+.form-detail-meta{font-size:12px;color:#888;margin-top:2px}
+.form-detail-actions{display:flex;align-items:center;gap:10px}
+.form-detail-body{flex:1;overflow:auto;padding:16px 24px 24px}
+.fd-table-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:auto;min-height:200px}
+.fd-table{width:100%;border-collapse:collapse;min-width:700px}
+.fd-table th{font-size:11.5px;font-weight:700;color:#fff;background:var(--red);padding:10px 14px;text-align:center;white-space:nowrap;position:sticky;top:0;z-index:2}
+.fd-table th.left{text-align:left}
+.fd-table td{font-size:12.5px;color:#444;padding:11px 14px;border-bottom:1px solid #f0eaea;text-align:center;vertical-align:middle}
+.fd-table tbody tr:last-child td{border-bottom:none}
+.fd-table tbody tr:hover{background:#fdf8f8}
+.fd-table td.left{text-align:left;font-weight:600;color:#1a1a1a}
+
+/* ══ PATIENT RECORDS ══ */
+.records-page{display:flex;flex-direction:column;height:100%}
+.records-table-wrap{flex:1;overflow:auto;margin:0 24px 24px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.records-table{width:100%;border-collapse:collapse;min-width:800px}
+.records-table th{font-size:11px;font-weight:700;color:#bbb;padding:11px 16px;text-align:left;border-bottom:1px solid #f0eaea;letter-spacing:.5px;white-space:nowrap;position:sticky;top:0;background:#fff;z-index:2}
+.records-table td{font-size:13px;color:#444;padding:13px 16px;border-bottom:1px solid #f8f2f2;vertical-align:middle}
+.records-table tbody tr:last-child td{border-bottom:none}
+.records-table tbody tr:hover{background:#fdf8f8}
+.rec-name{font-weight:700;color:#1a1a1a;font-size:13px}
+.rec-sub{font-size:11.5px;color:#888;margin-top:2px}
+
+/* ══ SMS LOG ══ */
+.sms-page{overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.sms-compose-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.sms-compose-header{padding:16px 20px;border-bottom:1px solid #f5f0f0}
+.sms-compose-title{font-size:15px;font-weight:700;color:#1a1a1a}
+.sms-compose-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.patient-sel-panel{border-right:1px solid #f5f0f0;padding:16px}
+.patient-sel-label{font-size:12px;font-weight:700;color:#555;letter-spacing:.3px;text-transform:uppercase;margin-bottom:10px}
+.patient-sel-search{display:flex;align-items:center;gap:7px;border:1px solid #e8e0e0;border-radius:7px;padding:7px 10px;margin-bottom:10px}
+.patient-sel-search svg{width:13px;height:13px;color:#aaa}
+.patient-sel-search input{border:none;outline:none;font-size:12.5px;font-family:'Inter',sans-serif;width:100%}
+.patient-sel-wrap{max-height:160px;overflow-y:auto;border:1px solid #f0eaea;border-radius:7px}
+.patient-sel-table{width:100%;border-collapse:collapse}
+.patient-sel-table th{font-size:10.5px;font-weight:700;color:#bbb;text-align:left;padding:8px 12px;border-bottom:1px solid #f0eaea}
+.patient-sel-table td{font-size:12.5px;color:#333;padding:10px 12px;border-bottom:1px solid #f8f2f2}
+.patient-sel-table tbody tr:last-child td{border-bottom:none}
+.patient-sel-table td:first-child{font-weight:600;color:#1a1a1a}
+.patient-sel-table input[type=checkbox]{accent-color:var(--red);width:14px;height:14px}
+.msg-compose-panel{padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg-area-label{font-size:12px;font-weight:700;color:#555;letter-spacing:.3px;text-transform:uppercase}
+.msg-textarea{border:1px solid #e8e0e0;border-radius:8px;padding:10px 12px;font-size:13px;font-family:'Inter',sans-serif;resize:none;height:100px;outline:none;width:100%}
+.msg-textarea:focus{border-color:var(--red)}
+.sms-send-btn{background:var(--red);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;align-self:flex-end;transition:background .15s}
+.sms-send-btn:hover{background:var(--red-dark)}
+.msg-history-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-top:1px solid #f0eaea}
+.msg-history-title{font-size:12px;font-weight:700;color:#bbb;letter-spacing:.5px;text-transform:uppercase}
+.msg-search-box{display:flex;align-items:center;gap:7px;border:1px solid #e8e0e0;border-radius:7px;padding:7px 12px}
+.msg-search-box svg{width:13px;height:13px;color:#aaa}
+.msg-search-box input{border:none;outline:none;font-size:12.5px;font-family:'Inter',sans-serif}
+.sms-history-table{overflow-x:auto}
+.sms-history-table table{width:100%;border-collapse:collapse;min-width:560px}
+.sms-history-table thead{background:#faf7f7}
+.sms-history-table th{font-size:11.5px;font-weight:600;color:#555;padding:12px 20px;text-align:left;border-bottom:1px solid #f0eaea}
+.sms-history-table td{font-size:13px;color:#333;padding:14px 20px;border-bottom:1px solid #f5f0f0}
+.sms-history-table tbody tr:last-child td{border-bottom:none}
+.sms-history-table td:first-child{font-weight:600;color:#1a1a1a}
+.status-delivered{display:flex;align-items:center;gap:6px;color:#27ae60;font-weight:600;font-size:12.5px}
+.status-delivered svg{width:15px;height:15px}
+
+/* ══ INBOX ══ */
+.inbox-page{padding:24px;height:100%;display:flex}
+.inbox-layout{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;overflow:hidden;width:100%}
+.inbox-sidebar{width:280px;min-width:280px;border-right:1px solid #f0eaea;display:flex;flex-direction:column}
+.inbox-sidebar-top{padding:16px;border-bottom:1px solid #f0eaea}
+.compose-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;transition:background .15s}
+.compose-btn:hover{background:var(--red-dark)}
+.compose-btn svg{width:16px;height:16px}
+.inbox-search{display:flex;align-items:center;gap:8px;border:1px solid #e8e0e0;border-radius:8px;padding:8px 12px;margin-top:10px}
+.inbox-search svg{width:14px;height:14px;color:#aaa}
+.inbox-search input{border:none;outline:none;font-size:13px;font-family:'Inter',sans-serif;width:100%}
+.inbox-tabs{display:flex;border-bottom:1px solid #f0eaea;padding:0 16px}
+.inbox-tab{flex:1;padding:10px 0;text-align:center;font-size:13px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.inbox-tab.active{color:var(--red);border-bottom-color:var(--red);font-weight:600}
+.inbox-msg-list{flex:1;overflow-y:auto}
+.inbox-msg-item{padding:14px 16px;border-bottom:1px solid #f5f0f0;cursor:pointer;transition:background .1s}
+.inbox-msg-item:hover{background:#fdf8f8}
+.inbox-msg-item.msg-active{background:#fdf0f0}
+.inbox-msg-sender{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sender-name{font-size:11.5px;font-weight:700;color:var(--red)}
+.msg-time{font-size:11px;color:#aaa}
+.msg-subject{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.unread-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0}
+.msg-preview{font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox-content-area{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+.inbox-empty svg{width:52px;height:52px;color:#ddd}
+.inbox-empty-text{font-size:15px;font-weight:600;color:#333}
+.inbox-empty-sub{font-size:12.5px;color:#aaa;text-align:center;max-width:220px}
+.inbox-message-view{flex:1;padding:28px 32px;display:none;flex-direction:column}
+.inbox-message-view.visible{display:flex}
+.inbox-msg-view-header{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f0eaea}
+.inbox-msg-view-subject{font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:8px}
+.inbox-msg-view-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#888;flex-wrap:wrap}
+.inbox-msg-view-sender{font-weight:600;color:var(--red)}
+.inbox-msg-view-body{font-size:14px;color:#333;line-height:1.7}
+.compose-popup{display:none;position:fixed;bottom:24px;right:24px;width:400px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:600;border:1px solid #e8e0e0;overflow:hidden}
+.compose-popup.visible{display:flex;flex-direction:column}
+.compose-popup-header{background:var(--red);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.compose-popup-title{font-size:14px;font-weight:700}
+.compose-popup-close{background:none;border:none;color:#fff;cursor:pointer;font-size:18px;line-height:1}
+.compose-popup-body{padding:16px;display:flex;flex-direction:column;gap:10px}
+.compose-field{display:flex;flex-direction:column;gap:4px}
+.compose-field label{font-size:11px;font-weight:700;color:#999;letter-spacing:.4px}
+.compose-field input,.compose-field select{border:1px solid #e8e0e0;border-radius:7px;padding:8px 11px;font-size:13px;font-family:'Inter',sans-serif;outline:none;color:#333}
+.compose-field select{background:#fff;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.compose-field input:focus,.compose-field select:focus{border-color:var(--red)}
+.compose-msg-area{border:1px solid #e8e0e0;border-radius:7px;padding:10px 11px;font-size:13px;font-family:'Inter',sans-serif;resize:none;height:90px;outline:none;color:#333}
+.compose-msg-area:focus{border-color:var(--red)}
+.compose-popup-footer{padding:0 16px 16px;display:flex;justify-content:flex-end;gap:8px}
+.compose-attach-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compose-attach-btn{display:flex;align-items:center;gap:6px;background:#f5f0f0;border:none;border-radius:6px;padding:7px 13px;font-size:12px;font-weight:600;color:#555;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.compose-attach-btn:hover{background:#e8e0e0;color:var(--red)}
+.compose-attach-btn svg{width:14px;height:14px;flex-shrink:0}
+.compose-attach-chip{display:flex;align-items:center;gap:5px;background:#fef0f0;border-radius:5px;padding:4px 8px;font-size:11.5px;color:var(--red);font-weight:500;margin-top:4px}
+.compose-attach-chip button{background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;line-height:1;padding:0}
+.compose-attach-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.compose-send-btn{background:var(--red);color:#fff;border:none;border-radius:7px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.compose-send-btn:hover{background:var(--red-dark)}
+
+/* ══ RECENT ACTIVITIES PAGE ══ */
+.activities-page{padding:24px}
+.activities-card-full{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.activities-page-header{padding:20px 24px 14px;border-bottom:1px solid #f5f0f0}
+.activities-page-title{font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.activities-page-sub{font-size:12.5px;color:#999}
+.activities-log-wrap{overflow-x:auto}
+.activities-log-table{width:100%;border-collapse:collapse;min-width:500px}
+.activities-log-table th{font-size:11px;font-weight:700;color:#bbb;padding:12px 24px;text-align:left;letter-spacing:.6px;border-bottom:1px solid #f5f0f0}
+.activities-log-table td{font-size:13px;color:#444;padding:15px 24px;border-bottom:1px solid #f8f2f2;vertical-align:middle}
+.activities-log-table tbody tr:last-child td{border-bottom:none}
+.activities-log-table tbody tr:hover{background:#fdf8f8}
+.mod-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:11.5px;font-weight:600;color:#fff;background:var(--red)}
+.time-col{color:#555;font-size:12.5px;white-space:nowrap}
+
+/* ══ NOTIF PAGE ══ */
+.notif-full-page{padding:24px}
+.notif-full-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.notif-full-header{padding:20px 24px 14px;border-bottom:1px solid #f5f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.notif-full-title{font-size:18px;font-weight:700;color:#1a1a1a}
+.notif-full-sub{font-size:12.5px;color:#999;margin-top:3px}
+.mark-all-btn{background:none;border:1.5px solid var(--red);color:var(--red);border-radius:7px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s,color .15s}
+.mark-all-btn:hover{background:var(--red);color:#fff}
+.notif-full-item{display:flex;align-items:flex-start;gap:14px;padding:16px 24px;border-bottom:1px solid #f8f2f2;cursor:pointer;transition:background .1s}
+.notif-full-item:last-child{border-bottom:none}
+.notif-full-item:hover{background:#fdf8f8}
+.notif-full-item.unread{background:#fff8f8}
+.notif-full-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-full-icon.red{background:#fef0f0}
+.notif-full-icon.green{background:#edfaf3}
+.notif-full-icon.blue{background:#eef2ff}
+.notif-full-icon svg{width:20px;height:20px}
+.notif-full-content{flex:1}
+.notif-full-item-title{font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.new-pill{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:.3px}
+.notif-full-item-body{font-size:13px;color:#666;line-height:1.5}
+.notif-full-item-time{font-size:11.5px;color:#bbb;margin-top:5px}
+
+/* ══ ACCOUNT PAGE ══ */
+.account-page{max-width:780px;width:100%;padding:28px;box-sizing:border-box}
+.account-header-card{background:#fff;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:24px;margin-bottom:16px}
+.account-profile-row{display:flex;align-items:center;gap:20px}
+.acct-avatar-wrap{position:relative;flex-shrink:0}
+.acct-avatar{width:80px;height:80px;border-radius:50%;background:#dde3f0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.6rem;font-weight:700;color:#3d4f7c;letter-spacing:1px}
+.acct-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.acct-avatar-edit{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:#1e253a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+.acct-avatar-edit:hover{background:#2f3a58}
+.acct-avatar-edit svg{width:12px;height:12px;color:#fff}
+.acct-name{font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:6px}
+.acct-role-badge{background:#eef1f8;color:#1e253a;border-radius:6px;padding:3px 12px;font-size:12px;font-weight:600}
+.account-info-card{background:#fff;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:28px;margin-bottom:16px}
+.account-info-title{font-size:15px;font-weight:700;color:#1a1a1a;margin-bottom:20px}
+.account-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
+.acct-info-row{display:flex;flex-direction:column;gap:6px}
+.acct-info-label{font-size:11px;font-weight:600;color:#b0b8c9;letter-spacing:.5px;text-transform:uppercase}
+.acct-info-value{font-size:14px;color:#1a1a1a;font-weight:500}
+.acct-info-input{font-size:14px;color:#1a1a1a;font-weight:400;border:1px solid #e4e8f0;border-radius:8px;padding:11px 14px;font-family:'Inter',sans-serif;outline:none;width:100%;background:#f7f8fb;transition:border-color .15s;box-sizing:border-box}
+.acct-info-input:focus{border-color:var(--red);background:#fff}
+.acct-info-input[readonly]{background:#f7f8fb;color:#aaa;cursor:default;border-color:#eaecf2}
+.account-save-row{display:flex;justify-content:flex-end;padding-top:20px}
+.btn-account-save{background:#1e253a;color:#fff;border:none;border-radius:9px;padding:12px 36px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-account-save:hover{background:#2f3a58}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:700;align-items:center;justify-content:center}
+.modal-overlay.visible{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:32px 28px 24px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}
+.modal-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.modal-icon.success{background:#edfaf3}.modal-icon.confirm{background:#fef9e7}
+.modal-icon svg{width:28px;height:28px}
+.modal-title{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:8px}
+.modal-body{font-size:13.5px;color:#666;line-height:1.6;margin-bottom:22px}
+.modal-btn-group{display:flex;justify-content:center;gap:10px}
+.modal-btn{border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.modal-btn.ok{background:#27ae60;color:#fff}.modal-btn.ok:hover{background:#1e8449}
+.modal-btn.primary{background:var(--red);color:#fff}.modal-btn.primary:hover{background:var(--red-dark)}
+.modal-btn.secondary{background:#f0f0f0;color:#555}.modal-btn.secondary:hover{background:#e0e0e0}
+
+/* ══ CREATE PROGRAM MODAL ══ */
+.prog-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center}
+.prog-modal.visible{display:flex}
+.prog-modal-box{background:#fff;border-radius:16px;padding:28px;max-width:440px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.prog-modal-box h2{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.prog-modal-sub{font-size:13px;color:#888;margin-bottom:22px}
+.pm-label{font-size:11.5px;font-weight:700;color:#555;display:block;margin-bottom:6px}
+.pm-input{width:100%;border:1.5px solid #e8e0e0;border-radius:8px;padding:11px 13px;font-size:13.5px;font-family:'Inter',sans-serif;color:#1a1a1a;outline:none;margin-bottom:14px;transition:border-color .2s}
+.pm-input:focus{border-color:var(--red)}
+.pm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pm-btn-row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.pm-cancel{background:#f0f0f0;color:#555;border:none;border-radius:8px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.pm-create{background:var(--red);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.pm-create:hover{background:var(--red-dark)}
+
+/* ══ SPUTUM / CT TABLE (RHU-style, inside form detail) ══ */
+.fd-sputum-table{border-collapse:collapse;font-size:12px;white-space:nowrap;width:100%}
+.fd-sputum-table th{font-size:11px;font-weight:700;color:#555;padding:10px 12px;border-bottom:2px solid #f0eaea;border-right:1px solid #f0eaea;text-align:center;vertical-align:bottom;line-height:1.3;background:#faf7f7}
+.fd-sputum-table td{padding:9px 12px;border-bottom:1px solid #f5f0f0;border-right:1px solid #f5f0f0;text-align:center;color:#444;vertical-align:middle}
+.fd-sputum-table tbody tr:hover td{background:#fdf8f8}
+.fd-sputum-table tbody tr.fd-row-collected td{background:#fff5f5}
+.fd-sputum-table th.fd-sticky,.fd-sputum-table td.fd-sticky{position:sticky;z-index:2;background:#faf7f7}
+.fd-sputum-table td.fd-sticky{background:#fff}
+.fd-sputum-table tbody tr.fd-row-collected td.fd-sticky{background:#fff5f5}
+.fd-sputum-table th.fd-s1,.fd-sputum-table td.fd-s1{left:0}
+.fd-sputum-table th.fd-s2,.fd-sputum-table td.fd-s2{left:60px}
+.fd-sputum-table th.fd-s3,.fd-sputum-table td.fd-s3{left:140px}
+.fd-sputum-table th.fd-s4,.fd-sputum-table td.fd-s4{left:260px;border-right:2px solid #ddd}
+.fd-sputum-table th.fd-group{background:#f0eaea;font-size:11px;font-weight:700;color:#c0392b;text-transform:uppercase;letter-spacing:.3px}
+.fd-sputum-table th.fd-sub{background:#faf7f7;font-size:10px;color:#666}
+.fd-checkbox{width:16px;height:16px;accent-color:#c0392b;cursor:pointer}
+.fd-checkbox:disabled{cursor:not-allowed;opacity:.5}
+.fd-reason-select,.fd-yesno-select{border:1px solid #e8e0e0;border-radius:5px;padding:4px 22px 4px 8px;font-size:11px;font-family:'Inter',sans-serif;color:#555;outline:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 6px center;min-width:110px}
+.fd-reason-select:disabled,.fd-yesno-select:disabled{background-color:#f8f8f8;cursor:not-allowed;opacity:.7}
+.fd-num-input,.fd-text-input{border:1px solid #e8e0e0;border-radius:4px;padding:3px 5px;font-family:'Inter',sans-serif;font-size:12px;text-align:center}
+.fd-num-input:disabled,.fd-text-input:disabled{background:#f8f8f8;cursor:not-allowed;opacity:.7}
+.fd-textarea{border:1px solid #e8e0e0;border-radius:4px;padding:4px 6px;font-family:'Inter',sans-serif;font-size:12px;resize:vertical}
+.fd-textarea:disabled{background:#f8f8f8;cursor:not-allowed;opacity:.7}
+.fd-tb-registry{font-size:11px;font-weight:600;color:#c0392b}
+.fd-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #f0eaea;flex-wrap:wrap;gap:10px}
+.fd-progress-wrap{display:flex;flex-direction:column;gap:4px;min-width:160px}
+.fd-progress-label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:#666}
+.fd-progress-bar-bg{background:#f0eaea;border-radius:20px;height:10px;overflow:hidden}
+.fd-progress-bar-fill{height:100%;background:linear-gradient(90deg,#c0392b,#e74c3c);border-radius:20px;transition:width .4s ease}
+.fd-count-badge{background:#c0392b;color:#fff;border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:600;white-space:nowrap}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.hamburger-btn{display:flex}
+  .stat-row{grid-template-columns:1fr 1fr}.dash-mid{grid-template-columns:1fr}
+  .dash-bottom{grid-template-columns:1fr}.sms-compose-body{grid-template-columns:1fr}
+  .monitor-stats{grid-template-columns:1fr 1fr}.account-info-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg viewBox="0 0 36 36" fill="none"><polyline points="2,18 8,18 12,8 16,26 20,14 24,22 28,18 34,18" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CareLink TB
+  </div>
+  <div class="sidebar-emblem">
+    <svg viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="58" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+      <path d="M60 20L72 44L98 48L78 68L83 94L60 82L37 94L42 68L22 48L48 44Z" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="16" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+      <line x1="60" y1="52" x2="60" y2="68" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <line x1="52" y1="60" x2="68" y2="60" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <ul class="nav-list">
+    <li class="active" data-page="dashboard"><a onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+    </a></li>
+    <li data-page="programs"><a onclick="navigate('programs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Programs
+    </a></li>
+    <li data-page="forms"><a onclick="navigate('forms')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Forms
+    </a></li>
+    <li data-page="inbox"><a onclick="navigate('inbox')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,8 12,14 22,8"/></svg>Inbox
+    </a></li>
+    <li data-page="activities"><a onclick="navigate('activities')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>Recent Activity
+    </a></li>
+  </ul>
+  <div class="sidebar-bottom">
+
+    <a onclick="window.location.href='Login.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-btn" onclick="toggleSidebar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <h1 id="page-title">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" onclick="toggleNotifPanel(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="notif-badge" id="notif-badge"></span>
+      </button>
+      <div class="user-info" onclick="navigate('account')">
+        <div class="user-text"><div class="user-name">Drew Ramos</div><div class="user-role">ICM Coordinator</div></div>
+        <div class="user-avatar" id="topbar-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+    </div>
+    <!-- NOTIF PANEL -->
+    <div class="notif-panel" id="notif-panel">
+      <div class="notif-panel-header"><span class="notif-panel-title">Notifications</span><button class="notif-mark-read" onclick="markAllRead()">Mark all read</button></div>
+      <div class="notif-list">
+        <div class="notif-item unread" onclick="markRead(this)"><div class="notif-dot"></div><div class="notif-item-content"><div class="notif-item-title">Program Session Started</div><div class="notif-item-body">ACF TB Program – Banga is now active. Provider began screening.</div><div class="notif-item-time">15 min ago</div></div></div>
+        <div class="notif-item unread" onclick="markRead(this)"><div class="notif-dot"></div><div class="notif-item-content"><div class="notif-item-title">New Presumptive TB Flagged</div><div class="notif-item-body">1 patient flagged as Presumptive TB in Banga screening session.</div><div class="notif-item-time">30 min ago</div></div></div>
+        <div class="notif-item" onclick="markRead(this)"><div class="notif-dot read"></div><div class="notif-item-content"><div class="notif-item-title">RHU Malinao submitted sputum form</div><div class="notif-item-body">Sputum Collection Form Q1 2026 has been submitted.</div><div class="notif-item-time">2 hrs ago</div></div></div>
+      </div>
+      <div class="notif-panel-footer"><a onclick="navigate('notifications')">View all notifications</a></div>
+    </div>
+  </div>
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-scroll">
+      <div class="stat-row">
+        <div class="stat-card" onclick="navigate('programs')">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+          <div class="stat-info"><div class="stat-label">Total Programs</div><div class="stat-value" id="dash-prog-count">3</div><div class="stat-sub">1 Active</div></div>
+        </div>
+        <div class="stat-card" onclick="navigate('forms')">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="stat-info"><div class="stat-label">Registered Patients</div><div class="stat-value">112</div><div class="stat-sub">Across all programs</div></div>
+        </div>
+        <div class="stat-card" onclick="navigate('forms')">
+          <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="stat-info"><div class="stat-label">Presumptive TB Cases</div><div class="stat-value">14</div><div class="stat-sub">Pending follow-up</div></div>
+        </div>
+        <div class="stat-card" onclick="navigate('forms')">
+          <div class="stat-icon yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="stat-info"><div class="stat-label">Forms Created</div><div class="stat-value" id="dash-form-count">4</div><div class="stat-sub">Sputum & Contact Tracing</div></div>
+        </div>
+      </div>
+
+      <div class="dash-mid">
+        <!-- Recent Activities -->
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Recent Activities</span><button class="view-all-btn" onclick="navigate('activities')">View All <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+          <ul class="act-list">
+            <li class="act-item"><div></div><div class="act-body"><div class="act-title">Created program <strong>ACF TB Program – Banga</strong></div><div class="act-meta"><span class="act-tag">PROGRAM</span><span style="color:#ddd">•</span>Apr 26, 2026 – 08:00 AM</div></div></li>
+            <li class="act-item"><div><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="act-body"><div class="act-title">Created <strong>Sputum Form Q1-2026</strong> linked to Banga</div><div class="act-meta"><span class="act-tag">FORM</span><span style="color:#ddd">•</span>Apr 26, 2026 – 08:30 AM</div></div></li>
+            <li class="act-item"><div><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="act-body"><div class="act-title">14 patients auto-filled in <strong>Contact Tracing - Makato Form Q1-2026</strong></div><div class="act-meta"><span class="act-tag">FORM</span><span style="color:#ddd">•</span>Apr 25, 2026 – 10:00 AM</div></div></li>
+            <li class="act-item"><div><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="act-body"><div class="act-title">Sent SMS alert to 6 patients regarding follow-up</div><div class="act-meta"><span class="act-tag">SMS</span><span style="color:#ddd">•</span>Apr 24, 2026 – 02:00 PM</div></div></li>
+          </ul>
+        </div>
+        <!-- Shortcuts -->
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Quick Actions</span></div>
+          <div class="shortcut-grid">
+            <button class="shortcut-btn" onclick="openCreateProgramModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>New Program</span></button>
+            <button class="shortcut-btn" onclick="openCreateFormModal('sputum')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg><span>New Sputum Form</span></button>
+            <button class="shortcut-btn" onclick="openCreateFormModal('ct')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>New CT Form</span></button>
+            <button class="shortcut-btn" onclick="navigate('activities')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg><span>Recent Activity</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-bottom">
+        <!-- Programs mini list -->
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Recent Programs</span><button class="view-all-btn" onclick="navigate('programs')">View All <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+          <ul class="mini-list" id="dash-prog-list"></ul>
+        </div>
+        <!-- Forms mini list -->
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Recent Forms</span><button class="view-all-btn" onclick="navigate('forms')">View All <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+          <ul class="mini-list" id="dash-form-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PROGRAMS PAGE ══════════ -->
+  <div class="page" id="page-programs">
+    <div class="prog-page">
+      <div class="page-toolbar">
+        <div class="toolbar-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search programs..." oninput="filterPrograms(this.value)"></div>
+        <div class="toolbar-right"><button class="btn-primary" onclick="openCreateProgramModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Program</button></div>
+      </div>
+      <div class="prog-tabs">
+        <div class="prog-tab active" onclick="switchProgTab(this,'all')">All</div>
+        <div class="prog-tab" onclick="switchProgTab(this,'active')">Active</div>
+        <div class="prog-tab" onclick="switchProgTab(this,'draft')">Draft</div>
+        <div class="prog-tab" onclick="switchProgTab(this,'completed')">Completed</div>
+      </div>
+      <div class="prog-list" id="prog-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PROGRAM MONITOR VIEW ══════════ -->
+  <div class="page" id="page-monitor">
+    <div class="monitor-page">
+      <div class="monitor-header">
+        <div class="monitor-header-top">
+          <button class="monitor-back" onclick="navigate('programs')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span id="monitor-prog-name">ACF TB Program – Banga</span>
+          </button>
+          <button class="btn-secondary" onclick="exportMonitor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+        </div>
+        <div class="monitor-sub"><span id="monitor-prog-loc"></span><span style="color:#ddd">•</span><span id="monitor-prog-date"></span></div>
+        <div class="monitor-status-row">
+          <div class="active-dot"></div>
+          <span style="font-weight:700;color:#1a1a1a">Status: <span id="monitor-prog-status">Active</span></span>
+          <span style="color:#888;font-size:12.5px">Read-only monitoring view</span>
+        </div>
+      </div>
+      <div class="monitor-body">
+        <div class="monitor-stats">
+          <div class="monitor-stat-card"><div class="monitor-stat-label">Total Patients</div><div class="monitor-stat-val" id="mon-total">0</div></div>
+          <div class="monitor-stat-card"><div class="monitor-stat-label">Normal</div><div class="monitor-stat-val" id="mon-normal">0</div></div>
+          <div class="monitor-stat-card"><div class="monitor-stat-label">Presumptive TB</div><div class="monitor-stat-val red" id="mon-presump">0</div></div>
+          <div class="monitor-stat-card"><div class="monitor-stat-label">Status</div><div class="monitor-stat-val" id="mon-complete">—</div></div>
+        </div>
+        <div class="monitor-table-card">
+          <div class="monitor-table-header">
+            <span class="monitor-table-title">Registered Patients</span>
+            <span class="read-only-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>View Only</span>
+          </div>
+          <table class="monitor-table">
+            <thead><tr><th>#</th><th>Name</th><th>Age / Sex</th><th>Address</th><th>Contact</th><th>Status</th></tr></thead>
+            <tbody id="monitor-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ FORMS PAGE ══════════ -->
+  <div class="page" id="page-forms">
+    <div class="forms-list-page">
+      <div class="page-toolbar">
+        <div class="toolbar-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search forms..." oninput="filterForms(this.value)"></div>
+        <div class="toolbar-right">
+          <button class="btn-secondary" onclick="openCreateFormModal('sputum')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Sputum Form</button>
+          <button class="btn-primary" onclick="openCreateFormModal('ct')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Contact Tracing Form</button>
+        </div>
+      </div>
+      <div class="forms-section" id="forms-section"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ FORM DETAIL (editable RHU-style) ══════════ -->
+  <div class="page" id="page-form-detail">
+    <div class="form-detail-page">
+      <div class="form-detail-header">
+        <div>
+          <button class="form-detail-back" onclick="navigate('forms')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span id="fd-form-name">Form Name</span></button>
+          <div class="form-detail-meta" id="fd-form-meta"></div>
+        </div>
+        <div class="form-detail-actions">
+          <button class="btn-secondary" onclick="exportFormDetail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+          <button id="fd-action-btn" class="btn-primary" onclick="toggleFdEdit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>UPDATE</button>
+        </div>
+      </div>
+      <div class="form-detail-body" style="padding:16px 24px 24px;overflow:auto;flex:1">
+        <div id="fd-table-card" style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:auto;min-height:200px">
+          <div id="fd-inner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PATIENT RECORDS ══════════ -->
+  <div class="page" id="page-records">
+    <div class="records-page">
+      <div class="page-toolbar">
+        <div class="toolbar-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search patients..." oninput="filterRecords(this.value)"></div>
+        <div class="toolbar-right">
+          <select id="record-filter" onchange="filterRecords()" style="border:1.5px solid #e8e0e0;border-radius:8px;padding:9px 14px;font-size:13px;font-family:'Inter',sans-serif;outline:none;cursor:pointer;background:#fff">
+            <option value="all">All Patients</option>
+            <option value="Normal">Normal</option>
+            <option value="Presumptive TB">Presumptive TB</option>
+          </select>
+          <button class="btn-secondary" onclick="exportRecords()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button>
+        </div>
+      </div>
+      <div class="records-table-wrap">
+        <table class="records-table">
+          <thead><tr><th>#</th><th>Name</th><th>Age / Sex</th><th>Address</th><th>Contact</th><th>Program</th><th>Status</th><th>Date Registered</th></tr></thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ INBOX ══════════ -->
+  <div class="page" id="page-inbox">
+    <div class="inbox-page">
+      <div class="inbox-layout">
+        <div class="inbox-sidebar">
+          <div class="inbox-sidebar-top">
+            <button class="compose-btn" onclick="openCompose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Compose</button>
+            <div class="inbox-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search messages..."></div>
+          </div>
+          <div class="inbox-tabs"><div class="inbox-tab active" onclick="switchTab(this)">Inbox</div><div class="inbox-tab" onclick="switchTab(this)">Sent</div><div class="inbox-tab" onclick="switchTab(this)">Unread</div></div>
+          <div class="inbox-msg-list">
+            <div class="inbox-msg-item" onclick="openMsg(0)"><div class="inbox-msg-sender"><span class="sender-name">RHU MALINAO</span><span class="msg-time">10:00 AM</span></div><div class="msg-subject"><span class="unread-dot"></span>Sputum Form Q1 Submitted</div><div class="msg-preview">The sputum collection form for Q1 2026 has been submitted...</div></div>
+            <div class="inbox-msg-item" onclick="openMsg(1)"><div class="inbox-msg-sender"><span class="sender-name">PROVIDER – DREW RAMOS</span><span class="msg-time">09:15 AM</span></div><div class="msg-subject">Session Completed – Banga</div><div class="msg-preview">ACF TB screening session in Banga has been completed...</div></div>
+          </div>
+        </div>
+        <div class="inbox-content-area" id="inbox-empty"><div class="inbox-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,8 12,14 22,8"/></svg></div><div class="inbox-empty-text">Select a message</div><div class="inbox-empty-sub">Choose a conversation from the left to view it.</div></div>
+        <div class="inbox-message-view" id="inbox-message-view">
+          <div class="inbox-msg-view-header"><div class="inbox-msg-view-subject" id="iv-subject"></div><div class="inbox-msg-view-meta"><span>From:</span><span class="inbox-msg-view-sender" id="iv-sender"></span><span>·</span><span id="iv-time"></span></div></div>
+          <div class="inbox-msg-view-body" id="iv-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="compose-popup" id="compose-popup">
+    <div class="compose-popup-header"><span class="compose-popup-title">New Message</span><button class="compose-popup-close" onclick="closeCompose()">✕</button></div>
+    <div class="compose-popup-body">
+      <div class="compose-field"><label>TO (RECIPIENT)</label><select id="cp-to"><option value="">— Select Recipient —</option><option>RHU Malinao</option><option>RHU Kalibo</option><option>Provider – Drew Ramos</option></select></div>
+      <div class="compose-field"><label>FROM (SENDER)</label><input type="text" value="Drew Ramos – ICM Coordinator" readonly></div>
+      <div class="compose-field"><label>SUBJECT</label><input type="text" id="cp-subject" placeholder="Message subject"></div>
+      <div class="compose-field"><label>MESSAGE</label><textarea class="compose-msg-area" id="cp-body" placeholder="Write your message here..."></textarea></div>
+      <div class="compose-field">
+        <label>ATTACHMENTS</label>
+        <div class="compose-attach-row">
+          <button type="button" class="compose-attach-btn" onclick="document.getElementById('cp-file-input').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+            Attach File
+          </button>
+          <button type="button" class="compose-attach-btn" onclick="document.getElementById('cp-image-input').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Attach Image
+          </button>
+          <input type="file" id="cp-file-input" multiple style="display:none" onchange="handleCpAttach(event)">
+          <input type="file" id="cp-image-input" multiple accept="image/*" style="display:none" onchange="handleCpAttach(event)">
+        </div>
+        <div class="compose-attach-chips" id="cp-attach-chips"></div>
+      </div>
+    </div>
+    <div class="compose-popup-footer"><button class="compose-cancel-btn" onclick="closeCompose()">Cancel</button><button class="compose-send-btn" onclick="sendMsg()">Send</button></div>
+  </div>
+
+  <!-- ══════════ SMS LOG ══════════ -->
+  <div class="page" id="page-sms">
+    <div class="sms-page">
+      <div class="sms-compose-card">
+        <div class="sms-compose-header"><div class="sms-compose-title">Send SMS Alert</div></div>
+        <div class="sms-compose-body">
+          <div class="patient-sel-panel">
+            <div class="patient-sel-label">Select Patients</div>
+            <div class="patient-sel-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search patients..." oninput="filterSmsP(this.value)"></div>
+            <div class="patient-sel-wrap"><table class="patient-sel-table"><thead><tr><th>NAME</th><th>CONTACT</th><th>SELECT</th></tr></thead><tbody id="sms-pt-body">
+              <tr><td>Maria D. Santos</td><td>09456732458</td><td><input type="checkbox" name="sms-p"></td></tr>
+              <tr><td>Juan A. Dela Cruz</td><td>09998134769</td><td><input type="checkbox" name="sms-p"></td></tr>
+              <tr><td>Pedro M. Garcia</td><td>09171234567</td><td><input type="checkbox" name="sms-p"></td></tr>
+              <tr><td>Ana R. Villanueva</td><td>09281234567</td><td><input type="checkbox" name="sms-p"></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="msg-compose-panel">
+            <div class="msg-area-label">Message</div>
+            <textarea class="msg-textarea" id="sms-msg" placeholder="Type your SMS alert here..."></textarea>
+            <button class="sms-send-btn" onclick="sendSMS()">Send Alert</button>
+          </div>
+        </div>
+        <div class="msg-history-header"><div class="msg-history-title">MESSAGE HISTORY</div><div class="msg-search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search..."></div></div>
+        <div class="sms-history-table"><table><thead><tr><th>PATIENT</th><th>MESSAGE</th><th>DATE SENT</th><th>STATUS</th></tr></thead><tbody id="sms-history">
+          <tr><td>Maria D. Santos</td><td>Please proceed to the nearest RHU for further TB evaluation.</td><td>2026-04-24 10:00 AM</td><td><div class="status-delivered"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>Delivered</div></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ RECENT ACTIVITIES ══════════ -->
+  <div class="page" id="page-activities">
+    <div class="activities-page">
+      <div class="activities-card-full">
+        <div class="activities-page-header"><div class="activities-page-title">Recent Activities Log</div><div class="activities-page-sub">Full log of actions performed in the ICM Portal</div></div>
+        <div class="activities-log-wrap">
+          <table class="activities-log-table">
+            <thead><tr><th>TIME</th><th>MODULE</th><th>ACTIVITY</th></tr></thead>
+            <tbody>
+              <tr><td class="time-col">Apr 26, 2026 – 08:00 AM</td><td><span class="mod-badge">Program</span></td><td>Created ACF TB Program – Banga</td></tr>
+              <tr><td class="time-col">Apr 26, 2026 – 08:30 AM</td><td><span class="mod-badge">Form</span></td><td>Created Sputum Form Q1-2026 linked to Banga</td></tr>
+              <tr><td class="time-col">Apr 26, 2026 – 09:00 AM</td><td><span class="mod-badge">Form</span></td><td>Created Contact Tracing Form Q1-2026</td></tr>
+              <tr><td class="time-col">Apr 24, 2026 – 02:00 PM</td><td><span class="mod-badge">SMS</span></td><td>Created ACF TB Program – Makato</td></tr>
+              <tr><td class="time-col">Apr 23, 2026 – 11:00 AM</td><td><span class="mod-badge">Inbox</span></td><td>Sent message to RHU Malinao re: form submission deadline</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ NOTIFICATIONS PAGE ══════════ -->
+  <div class="page" id="page-notifications">
+    <div class="notif-full-page">
+      <div class="notif-full-card">
+        <div class="notif-full-header"><div><div class="notif-full-title">Notifications</div><div class="notif-full-sub">All alerts and updates for the ICM Portal</div></div><button class="mark-all-btn" onclick="markAllPageNotifs()">Mark All as Read</button></div>
+        <div class="notif-full-item unread"><div class="notif-full-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="notif-full-content"><div class="notif-full-item-title">New Presumptive TB Flagged <span class="new-pill">NEW</span></div><div class="notif-full-item-body">1 patient flagged as Presumptive TB during ACF TB Program – Banga screening.</div><div class="notif-full-item-time">Apr 26, 2026 – 09:45 AM</div></div></div>
+        <div class="notif-full-item unread"><div class="notif-full-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><div class="notif-full-content"><div class="notif-full-item-title">Program Session Started <span class="new-pill">NEW</span></div><div class="notif-full-item-body">Provider Drew Ramos started the ACF TB Program – Banga screening session.</div><div class="notif-full-item-time">Apr 26, 2026 – 09:00 AM</div></div></div>
+        <div class="notif-full-item"><div class="notif-full-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg></div><div class="notif-full-content"><div class="notif-full-item-title">RHU Form Submitted</div><div class="notif-full-item-body">RHU Malinao submitted Sputum Collection Form Q1-2026.</div><div class="notif-full-item-time">Apr 25, 2026 – 03:00 PM</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ACCOUNT PAGE ══════════ -->
+  <div class="page" id="page-account" style="align-items:flex-start;">
+    <div class="account-page">
+      <div class="account-header-card">
+        <div class="account-profile-row">
+          <div class="acct-avatar-wrap">
+            <div class="acct-avatar" id="acct-avatar-el">MS</div>
+            <div class="acct-avatar-edit" onclick="document.getElementById('acct-upload').click()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <input type="file" id="acct-upload" style="display:none" accept="image/*" onchange="updateAvatar(this)">
+          </div>
+          <div>
+            <div class="acct-name" id="acct-display-name"> Drew Ramos</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+              <span class="acct-role-badge">ICM Coordinator</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="account-info-card">
+        <div class="account-info-title">Account Information</div>
+        <div class="account-info-grid">
+          <div class="acct-info-row">
+            <div class="acct-info-label">Full Name</div>
+            <input class="acct-info-input" type="text" id="acct-fullname" value="Drew Ramos">
+          </div>
+          <div class="acct-info-row">
+            <div class="acct-info-label">Role</div>
+            <input class="acct-info-input" type="text" value="ICM Coordinator" readonly>
+          </div>
+          <div class="acct-info-row">
+            <div class="acct-info-label">Organization</div>
+            <input class="acct-info-input" type="text" id="acct-org" value="International Care Ministries">
+          </div>
+          <div class="acct-info-row">
+            <div class="acct-info-label">Region</div>
+            <input class="acct-info-input" type="text" id="acct-region" value="Region VI – Western Visayas">
+          </div>
+          <div class="acct-info-row">
+            <div class="acct-info-label">Email Address</div>
+            <input class="acct-info-input" type="email" id="acct-email" value="d.ramos@icm.org.ph">
+          </div>
+          <div class="acct-info-row">
+            <div class="acct-info-label">Contact Number</div>
+            <input class="acct-info-input" type="text" id="acct-phone" value="09xxxxxxxxx">
+          </div>
+        </div>
+        <div class="account-save-row">
+          <button class="btn-account-save" onclick="saveAccountInfo()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon"><svg id="modal-svg" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-btn-group" id="modal-btn-group"></div>
+  </div>
+</div>
+
+<!-- CREATE PROGRAM MODAL -->
+<div class="prog-modal" id="prog-modal">
+  <div class="prog-modal-box">
+    <h2>Create New Program</h2>
+    <p class="prog-modal-sub">This program will be visible to assigned Providers and reflect in their portal.</p>
+    <label class="pm-label">Program Name</label>
+    <input class="pm-input" type="text" id="pm-name" placeholder="e.g. ACF TB Program – Kalibo">
+    <label class="pm-label">Location</label>
+    <input class="pm-input" type="text" id="pm-loc" placeholder="e.g. Andagao, Kalibo, Aklan">
+    <div class="pm-row">
+      <div><label class="pm-label">Date</label><input class="pm-input" type="date" id="pm-date"></div>
+      <div><label class="pm-label">Time</label><input class="pm-input" type="time" id="pm-time"></div>
+    </div>
+    <label class="pm-label">Status</label>
+    <select class="pm-input" id="pm-status" style="appearance:none;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E\") no-repeat right 12px center;cursor:pointer">
+      <option value="draft">Draft</option>
+      <option value="active">Active</option>
+    </select>
+    <div class="pm-btn-row">
+      <button class="pm-cancel" onclick="closeProgramModal()">Cancel</button>
+      <button class="pm-create" onclick="createProgram()">Create Program</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE FORM MODAL -->
+<div class="create-form-modal" id="create-form-modal">
+  <div class="create-form-box">
+    <h2 id="cfm-title">Create New Form</h2>
+    <p class="modal-sub" id="cfm-sub">This form will reflect to the assigned RHU portal.</p>
+    <label class="cf-label">Form Name</label>
+    <input class="cf-input" type="text" id="cf-name" placeholder="e.g. Sputum Collection Q1-2026">
+    <!-- Sputum form: assign to program/activity -->
+    <div id="cf-prog-group">
+      <label class="cf-label">Assign to Activity / Program</label>
+      <select class="cf-select" id="cf-prog"></select>
+    </div>
+    <!-- CT form: assign to existing sputum form -->
+    <div id="cf-sputum-group" style="display:none">
+      <label class="cf-label">Assign to Existing Sputum Form</label>
+      <select class="cf-select" id="cf-sputum-form">
+        <option value="">— Select Sputum Form —</option>
+      </select>
+      <p style="font-size:12px;color:#888;margin-top:-8px;margin-bottom:14px">The contact tracing form will use patient data from the selected sputum collection form.</p>
+    </div>
+    <label class="cf-label">Assign to RHU</label>
+    <select class="cf-select" id="cf-rhu">
+      <option value="">— Select RHU Municipality —</option>
+      <option>RHU Kalibo</option>
+      <option>RHU Aklan (Banga)</option>
+      <option>RHU Altavas</option>
+      <option>RHU Balete</option>
+      <option>RHU Buruanga</option>
+      <option>RHU Ibajay</option>
+      <option>RHU Jamindan</option>
+      <option>RHU Kao</option>
+      <option>RHU Lezo</option>
+      <option>RHU Libacao</option>
+      <option>RHU Madalag</option>
+      <option>RHU Malay</option>
+      <option>RHU Malinao</option>
+      <option>RHU Nabas</option>
+      <option>RHU New Washington</option>
+      <option>RHU Numancia</option>
+      <option>RHU Tangalan</option>
+    </select>
+    <p id="cf-prog-hint" style="font-size:12px;color:#888;margin-top:-8px;margin-bottom:14px">Only patients with Presumptive TB from the selected program will auto-fill this form.</p>
+    <div class="cf-btn-row">
+      <button class="cf-cancel-btn" onclick="closeFormModal()">Cancel</button>
+      <button class="cf-create-btn" onclick="createForm()">Create Form</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ DATA STORE ═══ */
+let programs = [
+  {id:0,name:'ACF TB Program – Kalibo', loc:'Andagao, Kalibo, Aklan', date:'2026-03-30',time:'09:00',status:'draft', patients:[{num:'001',name:'PEDRO M. GARCIA',contact:'09171234567',age:55,sex:'M',address:'Andagao, Kalibo',status:'Normal',dateReg:'2026-03-30'},{num:'002',name:'ANA R. VILLANUEVA',contact:'09281234567',age:42,sex:'F',address:'Kalibo Proper',status:'Normal',dateReg:'2026-03-30'}]},
+  {id:1,name:'ACF TB Program – Banga',  loc:'Toralba, Banga, Aklan',  date:'2026-03-30',time:'09:00',status:'active', patients:[{num:'001',name:'JUAN A. DELA CRUZ',contact:'09998134769',age:45,sex:'M',address:'Agbanawan, Banga',status:'Normal',dateReg:'2026-03-30'},{num:'002',name:'MARIA D. SANTOS',contact:'09456732458',age:32,sex:'F',address:'Bandiangan, Banga',status:'Presumptive TB',dateReg:'2026-03-30'}]},
+  {id:2,name:'ACF TB Program – Makato', loc:'Cayangwan, Makato, Aklan',date:'2026-03-30',time:'09:00',status:'completed', patients:[{num:'001',name:'ROBERTO L. CRUZ',contact:'09321234567',age:60,sex:'M',address:'Makato Proper',status:'Normal',dateReg:'2026-03-30'},{num:'002',name:'ELENA M. REYES',contact:'09431234567',age:28,sex:'F',address:'Cayangwan, Makato',status:'Presumptive TB',dateReg:'2026-03-30'}]},
+];
+let forms = [
+  {id:0,name:'Sputum Collection Form - RHU Banga',type:'sputum',prog:1,rhu:'RHU Aklan (Banga)',created:'2026-04-26'},
+  {id:1,name:'Contact Tracing Form - RHU Banga',type:'ct',prog:1,rhu:'RHU Aklan (Banga)',created:'2026-04-26'},
+  {id:2,name:'Sputum Form – Makato',type:'sputum',prog:2,rhu:'—',created:'2026-04-20'},
+  {id:3,name:'Contact Tracing Form – Makato',type:'ct',prog:2,rhu:'—',created:'2026-04-20'},
+];
+let currentProgFilter='all';
+let currentFormModal='sputum';
+
+/* ═══ NAVIGATION ═══ */
+const pageTitles={dashboard:'Dashboard',programs:'Programs',monitor:'Program Monitor',forms:'Forms',inbox:'Inbox',activities:'Recent Activity',notifications:'Notifications',account:'Profile','form-detail':'Form Detail'};
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('page-'+page);if(t)t.classList.add('active');
+  document.getElementById('page-title').textContent=pageTitles[page]||page;
+  document.querySelectorAll('.nav-list>li').forEach(li=>li.classList.remove('active'));
+  const ni=document.querySelector(`.nav-list>li[data-page="${page}"]`);if(ni)ni.classList.add('active');
+  closeNotifPanel();
+  if(page==='programs')renderPrograms();
+  if(page==='forms')renderForms();
+  if(page==='records')renderRecords();
+  if(page==='dashboard')renderDash();
+}
+
+/* ═══ SIDEBAR ═══ */
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-overlay').classList.toggle('visible');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-overlay').classList.remove('visible');}
+
+/* ═══ NOTIFICATIONS ═══ */
+function toggleNotifPanel(e){e.stopPropagation();document.getElementById('notif-panel').classList.toggle('visible');}
+function closeNotifPanel(){document.getElementById('notif-panel').classList.remove('visible');}
+function markRead(item){item.classList.remove('unread');item.querySelector('.notif-dot').classList.add('read');updateNotifBadge();}
+function markAllRead(){document.querySelectorAll('.notif-item').forEach(i=>{i.classList.remove('unread');i.querySelector('.notif-dot').classList.add('read');});updateNotifBadge();}
+function updateNotifBadge(){const n=document.querySelectorAll('.notif-item.unread').length;const b=document.getElementById('notif-badge');b.style.display=n?'block':'none';}
+function markAllPageNotifs(){document.querySelectorAll('.notif-full-item').forEach(i=>{i.classList.remove('unread');const p=i.querySelector('.new-pill');if(p)p.remove();});markAllRead();}
+document.addEventListener('click',e=>{if(!e.target.closest('.notif-btn')&&!e.target.closest('.notif-panel'))closeNotifPanel();});
+
+/* ═══ MODAL ═══ */
+function showModal({type,title,body,buttons}){
+  const ov=document.getElementById('modal-overlay');
+  const ic=document.getElementById('modal-icon'),sv=document.getElementById('modal-svg');
+  if(type==='success'){ic.className='modal-icon success';sv.setAttribute('stroke','#27ae60');sv.innerHTML='<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>';}
+  else{ic.className='modal-icon confirm';sv.setAttribute('stroke','#e67e22');sv.innerHTML='<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>';}
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  const g=document.getElementById('modal-btn-group');g.innerHTML='';
+  buttons.forEach(b=>{const btn=document.createElement('button');btn.className='modal-btn '+b.cls;btn.textContent=b.label;btn.onclick=b.action;g.appendChild(btn);});
+  ov.classList.add('visible');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('visible');}
+
+/* ═══ DASHBOARD ═══ */
+function renderDash(){
+  document.getElementById('dash-prog-count').textContent=programs.length;
+  document.getElementById('dash-form-count').textContent=forms.length;
+  const pl=document.getElementById('dash-prog-list');
+  pl.innerHTML=programs.map(p=>`<li class="mini-row" onclick="openMonitor(${p.id})">
+    <span class="mini-prog-name">${p.name}<br><span class="mini-prog-loc">${p.loc}</span></span>
+    <span class="mini-badge ${p.status}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</span>
+    <span class="mini-count">${p.patients.length}</span>
+  </li>`).join('');
+  const fl=document.getElementById('dash-form-list');
+  fl.innerHTML=forms.map(f=>`<li class="mini-row" onclick="openFormDetail(${f.id})">
+    <span class="mini-prog-name">${f.name}<br><span class="mini-prog-loc">${programs[f.prog]?.name||'—'}</span></span>
+    <span class="form-type-pill ${f.type}">${f.type==='sputum'?'Sputum':'Contact Tracing'}</span>
+  </li>`).join('');
+}
+
+/* ═══ PROGRAMS ═══ */
+function renderPrograms(filter=''){
+  const pl=document.getElementById('prog-list');
+  const src=filter?programs.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())||p.loc.toLowerCase().includes(filter.toLowerCase())):programs;
+  const filtered=currentProgFilter==='all'?src:src.filter(p=>p.status===currentProgFilter);
+  if(!filtered.length){pl.innerHTML='<div style="text-align:center;padding:48px;color:#bbb;font-size:14px">No programs found.</div>';return;}
+  pl.innerHTML=filtered.map(p=>`
+    <div class="prog-card ${p.status==='active'?'active-prog':''}" style="flex-direction:column;align-items:stretch;gap:0">
+      <div style="display:flex;align-items:center;gap:16px" onclick="openMonitor(${p.id})" class="prog-card-inner">
+        <div class="prog-info">
+          <div class="prog-name-row"><span class="prog-name">${p.name}</span><span class="prog-badge ${p.archivePending?'archive-pending':p.status}">${p.archivePending?'Archive Pending':p.status.charAt(0).toUpperCase()+p.status.slice(1)}</span></div>
+          <div class="prog-loc-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${p.loc}</div>
+        </div>
+        <div class="prog-meta-row">
+          <div class="prog-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${p.date} ${p.time}</span></div>
+          <div class="prog-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>${p.patients.length} patients</span></div>
+        </div>
+        <div class="prog-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="prog-card-footer">
+        ${p.archivePending
+          ? `<button class="archive-req-btn pending" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>Archive Request Sent</button>`
+          : p.status === 'completed'
+          ? `<button class="archive-req-btn" onclick="requestArchive(event,${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>Request Archive</button>`
+          : ``
+        }
+      </div>
+    </div>`).join('');
+  // make inner div not trigger full card link issues
+  document.querySelectorAll('.prog-card-inner').forEach(el=>{
+    el.style.cursor='pointer';el.style.flex='1';el.style.display='flex';el.style.alignItems='center';el.style.gap='16px';
+  });
+}
+function filterPrograms(q){renderPrograms(q);}
+function switchProgTab(el,status){currentProgFilter=status;document.querySelectorAll('.prog-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderPrograms();}
+
+/* ═══ ARCHIVE REQUEST ═══ */
+function requestArchive(e,id){
+  e.stopPropagation();
+  const p=programs[id];
+  showModal({type:'confirm',title:'Request Archive?',body:`Send an archive request for "${p.name}" to the Admin? The program will remain active until the Admin approves the request.`,buttons:[
+    {label:'Cancel',cls:'secondary',action:closeModal},
+    {label:'Send Request',cls:'primary',action:()=>{
+      programs[id].archivePending=true;
+      renderPrograms();
+      closeModal();
+      showModal({type:'success',title:'Archive Request Sent!',body:`A notification has been sent to the Admin requesting to archive "${p.name}". You will be notified once it is approved.`,buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+    }}
+  ]});
+}
+
+/* ═══ MONITOR ═══ */
+function openMonitor(id){
+  const p=programs[id];
+  document.getElementById('monitor-prog-name').textContent=p.name;
+  document.getElementById('monitor-prog-loc').textContent=p.loc;
+  document.getElementById('monitor-prog-date').textContent=p.date+' '+p.time;
+  document.getElementById('monitor-prog-status').textContent=p.status.charAt(0).toUpperCase()+p.status.slice(1);
+  const presump=p.patients.filter(pt=>pt.status==='Presumptive TB').length;
+  document.getElementById('mon-total').textContent=p.patients.length;
+  document.getElementById('mon-normal').textContent=p.patients.length-presump;
+  document.getElementById('mon-presump').textContent=presump;
+  const statusColors = {active:'#27ae60',completed:'#3b82f6',archived:'#888','archive-pending':'#c0392b'};
+  const statusLabel = p.status.charAt(0).toUpperCase()+p.status.slice(1).replace('-',' ');
+  const statusColor = statusColors[p.status]||'#888';
+  document.getElementById('mon-complete').innerHTML = `<span style="background:${statusColor}1a;color:${statusColor};border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;">${statusLabel}</span>`;
+  document.getElementById('monitor-table-body').innerHTML=p.patients.length?p.patients.map(pt=>`
+    <tr>
+      <td style="color:#888;font-weight:600">${pt.num}</td>
+      <td class="left" style="font-weight:700;color:#1a1a1a">${pt.name}</td>
+      <td>${pt.age} / ${pt.sex}</td>
+      <td>${pt.address}</td>
+      <td>${pt.contact}</td>
+      <td><span class="${pt.status==='Presumptive TB'?'status-presump':'status-normal'}">${pt.status}</span></td>
+    </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:32px;color:#bbb">No patients registered.</td></tr>';
+  navigate('monitor');
+  document.getElementById('page-title').textContent=p.name;
+}
+function exportMonitor(){
+  const name=document.getElementById('monitor-prog-name').textContent;
+  const rows=[['#','Name','Age','Sex','Address','Contact','Status']];
+  programs.find(p=>p.name===name)?.patients.forEach(pt=>rows.push([pt.num,pt.name,pt.age,pt.sex,pt.address,pt.contact,pt.status]));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='program-patients.csv';a.click();
+}
+
+/* ═══ CREATE PROGRAM MODAL ═══ */
+function openCreateProgramModal(){document.getElementById('prog-modal').classList.add('visible');}
+function closeProgramModal(){document.getElementById('prog-modal').classList.remove('visible');}
+function createProgram(){
+  const name=document.getElementById('pm-name').value.trim();
+  const loc=document.getElementById('pm-loc').value.trim();
+  const date=document.getElementById('pm-date').value;
+  const time=document.getElementById('pm-time').value;
+  const status=document.getElementById('pm-status').value;
+  if(!name||!loc||!date||!time){showModal({type:'confirm',title:'Missing Fields',body:'Please fill in all fields before creating a program.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  const id=programs.length;
+  programs.push({id,name,loc,date,time,status,patients:[]});
+  ['pm-name','pm-loc','pm-date','pm-time'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('pm-status').value='draft';
+  closeProgramModal();
+  renderPrograms();renderDash();
+  showModal({type:'success',title:'Program Created!',body:`"${name}" has been created and is now visible to Providers.`,buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+}
+
+/* ═══ FORMS ═══ */
+function renderForms(filter=''){
+  const sec=document.getElementById('forms-section');
+  const src=filter?forms.filter(f=>f.name.toLowerCase().includes(filter.toLowerCase())):forms;
+  const sputumForms=src.filter(f=>f.type==='sputum');
+  const ctForms=src.filter(f=>f.type==='ct');
+  let html='';
+  if(sputumForms.length){html+=`<div class="forms-section-title">Sputum Collection Forms</div>`;html+=sputumForms.map(f=>formCard(f)).join('');}
+  if(ctForms.length){html+=`<div class="forms-section-title" style="margin-top:${sputumForms.length?'16px':'0'}">Contact Tracing Forms</div>`;html+=ctForms.map(f=>formCard(f)).join('');}
+  if(!html)html='<div style="text-align:center;padding:48px;color:#bbb;font-size:14px">No forms found. Create one using the buttons above.</div>';
+  sec.innerHTML=html;
+}
+function formCard(f){
+  const prog=programs[f.prog];
+  const linkedSputum = f.linkedSputumFormId!=null ? forms.find(x=>x.id===f.linkedSputumFormId) : null;
+  const subInfo = f.type==='ct'
+    ? `Linked to: ${linkedSputum?linkedSputum.name:'—'} · Assigned to: ${f.rhu||'—'} · Created ${f.created}`
+    : `Program: ${prog?.name||'—'} · Assigned to: ${f.rhu||'—'} · Created ${f.created}`;
+  return `<div class="form-row-card" onclick="openFormDetail(${f.id})">
+    <div class="form-row-icon ${f.type}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.type==='sputum'?'#3b82f6':'#27ae60'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+    <div class="form-row-info"><div class="form-row-name">${f.name}</div><div class="form-row-sub">${subInfo}</div></div>
+    <div class="form-row-meta"><span class="form-type-pill ${f.type}">${f.type==='sputum'?'Sputum':'Contact Tracing'}</span></div>
+    <div class="form-row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>`;
+}
+function filterForms(q){renderForms(q);}
+
+function openCreateFormModal(type){
+  currentFormModal=type;
+  document.getElementById('cfm-title').textContent=type==='sputum'?'Create Sputum Collection Form':'Create Contact Tracing Form';
+  document.getElementById('cfm-sub').textContent=`This form will reflect to the assigned RHU portal.`;
+  // Show/hide correct dropdown
+  const progGroup=document.getElementById('cf-prog-group');
+  const sputumGroup=document.getElementById('cf-sputum-group');
+  const hint=document.getElementById('cf-prog-hint');
+  if(type==='sputum'){
+    progGroup.style.display='';
+    sputumGroup.style.display='none';
+    hint.style.display='';
+    const sel=document.getElementById('cf-prog');
+    sel.innerHTML=`<option value="">— Select Program —</option>`+programs.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  } else {
+    progGroup.style.display='none';
+    sputumGroup.style.display='';
+    hint.style.display='none';
+    // Populate sputum forms dropdown
+    const sputumForms=forms.filter(f=>f.type==='sputum');
+    const sf=document.getElementById('cf-sputum-form');
+    sf.innerHTML=`<option value="">— Select Sputum Form —</option>`+sputumForms.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+  }
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-rhu').value='';
+  document.getElementById('create-form-modal').classList.add('visible');
+}
+function closeFormModal(){document.getElementById('create-form-modal').classList.remove('visible');}
+function createForm(){
+  const name=document.getElementById('cf-name').value.trim();
+  const rhu=document.getElementById('cf-rhu').value;
+  if(!name){showModal({type:'confirm',title:'Missing Form Name',body:'Please enter a name for this form.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  if(!rhu){showModal({type:'confirm',title:'No RHU Selected',body:'Please select which RHU this form is assigned to.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  const id=forms.length;
+  if(currentFormModal==='sputum'){
+    const progId=parseInt(document.getElementById('cf-prog').value);
+    if(isNaN(progId)||document.getElementById('cf-prog').value===''){showModal({type:'confirm',title:'No Program Selected',body:'Please select a program to link this sputum form.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+    const prog=programs[progId];
+    const presumpCount=prog?prog.patients.filter(p=>p.status==='Presumptive TB').length:0;
+    forms.push({id,name,type:'sputum',prog:progId,rhu,created:new Date().toISOString().slice(0,10)});
+    closeFormModal();renderForms();renderDash();
+    showModal({type:'success',title:'Form Created!',body:`"${name}" has been created and assigned to ${rhu}. ${presumpCount} presumptive patient(s) from "${prog?.name}" have been auto-filled.`,buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+  } else {
+    const sputumFormId=document.getElementById('cf-sputum-form').value;
+    if(!sputumFormId){showModal({type:'confirm',title:'No Sputum Form Selected',body:'Please select an existing sputum form to link this contact tracing form.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+    const linkedSputum=forms.find(f=>f.id===parseInt(sputumFormId));
+    forms.push({id,name,type:'ct',prog:linkedSputum?linkedSputum.prog:-1,linkedSputumFormId:parseInt(sputumFormId),rhu,created:new Date().toISOString().slice(0,10)});
+    closeFormModal();renderForms();renderDash();
+    showModal({type:'success',title:'Form Created!',body:`"${name}" has been created and linked to "${linkedSputum?.name||'—'}", assigned to ${rhu}.`,buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+  }
+}
+
+/* ═══ FORM DETAIL (full RHU-style editable tables) ═══ */
+
+// ── Sputum data store (per-form)
+const fdSputumData = {}; // keyed by formId
+const fdCtData = {}; // keyed by formId
+let fdCurrentFormId = null;
+let fdEditing = false;
+
+const sputumReasonOptions = ['No RHU Staff or BHW','Patient Refused','Patient Absent','No Supplies','Other'];
+const ctVisitTypes = ['','Call','Home Visit'];
+const ctYesNo = ['','Yes','No'];
+const ctTptReasons = ['','Contact of CD patient','RHU not providing TPT','Contact refused TPT','Negative CXR','Other'];
+
+function getSputumFormData(formId){
+  if(!fdSputumData[formId]){
+    // Seed with RHU Banga patients for form 0, else empty template rows
+    if(formId===0){
+      fdSputumData[formId]=[
+        {id:'P1001',name:'John Vincent Iquina',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:true,initialReason:'',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1002',name:'Drew Ramos',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:true,initialReason:'',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1003',name:'Anton Justin Soberano',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:false,initialReason:'Patient Refused',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1004',name:'Juan Dela Cruz',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:true,initialReason:'',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:true,ti:false,negative:false,bc10:false,cd11:false,rr12:false,bc13:false,cd14:true,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'S25-0018',remarks:''},
+        {id:'P1005',name:'Maria G. Clara',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:false,initialReason:'Patient Absent',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:true,cd11:false,rr12:false,bc13:true,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1006',name:'Ryan Garcia Jr.',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:true,initialReason:'',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1007',name:'Elizabeth Greene',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:true,initialReason:'',bhwVisit:false,transport:false,gxpert:true,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:true,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:''},
+        {id:'P1008',name:'David Chapman',contact:'0912-345-6789',address:'Poblacion, Numancia, Aklan',collected:false,initialReason:'No Supplies',bhwVisit:false,transport:false,gxpert:false,dssm:false,dssmPos:false,rr:false,t:false,tt:false,ti:false,negative:false,bc10:false,cd11:false,rr12:false,bc13:false,cd14:false,rr15:false,bc16:false,rr17:false,tpt19:0,tpt20:0,diag21:0,enrolled22:0,registry:'',remarks:'Wala pang na-enroll na contacts due of bago lang'},
+      ];
+    } else {
+      fdSputumData[formId]=[];
+    }
+  }
+  // Ensure every row has initialReason
+  fdSputumData[formId].forEach(p=>{ if(p.initialReason===undefined) p.initialReason=''; });
+  return fdSputumData[formId];
+}
+
+function getCtFormData(formId){
+  if(!fdCtData[formId]){
+    if(formId===1){
+      fdCtData[formId]=[
+        {registry:'S25-0015',name:'JULY R. BARRIENTOS',phone:'9319856476',address:'Purok 5, Polo, Ibajay',dateVisit:'3/10/2025',visitType:'Call',rhuContacted:'Yes',startedMed:'Yes',accompaniment:'Yes',hhCount:3,hhSymptoms:0,hhTB:0,takingMed:'',referralCards:'',tptTotal:0,tpt04:0,tpt514:0,tpt15:0,tptReason:'Contact of CD patient',enumerator:'',tbCaseIdentified:'No',enrolledTreatment:'No',contactsTPT:0,remarks:''},
+        {registry:'S24-0094',name:'MELCHOR MAGSIPOC',phone:'9129243388',address:'Purok 3, Polo, Ibajay',dateVisit:'3/10/2025',visitType:'Call',rhuContacted:'Yes',startedMed:'Yes',accompaniment:'Yes',hhCount:11,hhSymptoms:0,hhTB:0,takingMed:'',referralCards:'',tptTotal:0,tpt04:0,tpt514:0,tpt15:0,tptReason:'RHU not providing TPT',enumerator:'',tbCaseIdentified:'No',enrolledTreatment:'No',contactsTPT:0,remarks:''},
+        {registry:'S25-0013',name:'NINO CARLO SEVILLA',phone:'9457750673',address:'Purok 2, Polo, Ibajay',dateVisit:'3/24/2025',visitType:'Home',rhuContacted:'Yes',startedMed:'Yes',accompaniment:'No',hhCount:4,hhSymptoms:1,hhTB:1,takingMed:'Yes',referralCards:'',tptTotal:0,tpt04:0,tpt514:0,tpt15:0,tptReason:'RHU not providing TPT',enumerator:'Joselito S. Tumbokon',tbCaseIdentified:'No',enrolledTreatment:'No',contactsTPT:0,remarks:''},
+        {registry:'S25-0012',name:'JOSE RICAFORTE',phone:'9302411121',address:'Purok 5, Polo, Ibajay',dateVisit:'3/24/2025',visitType:'Home',rhuContacted:'Yes',startedMed:'Yes',accompaniment:'No',hhCount:5,hhSymptoms:0,hhTB:0,takingMed:'',referralCards:'',tptTotal:0,tpt04:0,tpt514:0,tpt15:0,tptReason:'RHU not providing TPT',enumerator:'',tbCaseIdentified:'No',enrolledTreatment:'No',contactsTPT:0,remarks:''},
+        {registry:'S25-0014',name:'NARCISO I. KATIMPO',phone:'9102266450',address:'Sitio Proper, Manika',dateVisit:'3/19/2025',visitType:'Home',rhuContacted:'Yes',startedMed:'Yes',accompaniment:'No',hhCount:6,hhSymptoms:1,hhTB:1,takingMed:'Yes',referralCards:'',tptTotal:0,tpt04:0,tpt514:0,tpt15:0,tptReason:'Contact refused TPT',enumerator:'Joselito S. Teodoro',tbCaseIdentified:'No',enrolledTreatment:'No',contactsTPT:0,remarks:''},
+      ];
+    } else {
+      fdCtData[formId]=[];
+    }
+  }
+  return fdCtData[formId];
+}
+
+function syncFdBtn(){
+  const btn=document.getElementById('fd-action-btn');
+  if(!btn) return;
+  if(fdEditing){
+    btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>SAVE`;
+    btn.style.background='#27ae60';
+  } else {
+    btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>UPDATE`;
+    btn.style.background='';
+  }
+}
+
+function toggleFdEdit(){
+  fdEditing=!fdEditing;
+  syncFdBtn();
+  const inner=document.getElementById('fd-inner');
+  const f=forms[fdCurrentFormId];
+  if(f.type==='sputum') renderFdSputumTable(fdCurrentFormId, inner);
+  else renderFdCtTable(fdCurrentFormId, inner);
+  if(!fdEditing){
+    showModal({type:'success',title:'Form Updated Successfully!',body:'The form has been saved and updated.',buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+  }
+}
+
+function openFormDetail(id){
+  fdCurrentFormId=id;
+  fdEditing=false;
+  const f=forms[id];
+  const linkedSputum = f.linkedSputumFormId!=null ? forms.find(x=>x.id===f.linkedSputumFormId) : null;
+  document.getElementById('fd-form-name').textContent=f.name;
+  document.getElementById('fd-form-meta').textContent=`Type: ${f.type==='sputum'?'Sputum Collection':'Contact Tracing'} · ${f.type==='ct'&&linkedSputum?'Linked to: '+linkedSputum.name+' · ':''}RHU: ${f.rhu||'—'} · Created: ${f.created}`;
+  const inner=document.getElementById('fd-inner');
+  if(f.type==='sputum') renderFdSputumTable(id, inner);
+  else renderFdCtTable(id, inner);
+  syncFdBtn();
+  navigate('form-detail');
+  document.getElementById('page-title').textContent=f.name;
+}
+
+// ─── SPUTUM TABLE ───
+function renderFdSputumTable(formId, container){
+  const patients=getSputumFormData(formId);
+  const total=patients.length;
+  const done=patients.filter(p=>p.collected).length;
+  const pct=total?Math.round((done/total)*100):0;
+  // Only "Sputum Collected" and "Initial Reason" are editable by ICM; all other fields are always read-only (filled by RHU)
+  const cbEdit=(val,i,field)=>`<input type="checkbox" class="fd-checkbox" ${val?'checked':''} ${fdEditing?'':'disabled'} onchange="fdSetSputum(${formId},${i},'${field}',this.checked)">`;
+  const cbRO=(val)=>`<input type="checkbox" class="fd-checkbox" ${val?'checked':''} disabled>`;
+  const rows=patients.map((p,i)=>`
+    <tr class="${p.collected?'fd-row-collected':''}">
+      <td class="fd-sticky fd-s1">${i+1}</td>
+      <td class="fd-sticky fd-s2" style="font-weight:600;color:#c0392b">${p.id}</td>
+      <td class="fd-sticky fd-s3" style="text-align:left;font-weight:500">${p.name}</td>
+      <td class="fd-sticky fd-s4">${p.contact}</td>
+      <td style="text-align:left;font-size:11px;color:#666">${p.address}</td>
+      <td>${cbEdit(p.collected,i,'collected')}</td>
+      <td><select class="fd-reason-select" ${fdEditing?'':'disabled'} onchange="fdSetSputum(${formId},${i},'initialReason',this.value)">${sputumReasonOptions.map(r=>`<option ${p.initialReason===r?'selected':''}>${r}</option>`).join('')}</select></td>
+      <td>${cbRO(p.bhwVisit)}</td>
+      <td>${cbRO(p.transport)}</td>
+      <td>${cbRO(p.gxpert)}</td>
+      <td>${cbRO(p.dssm)}</td>
+      <td>${cbRO(p.dssmPos)}</td>
+      <td>${cbRO(p.rr)}</td>
+      <td>${cbRO(p.t)}</td>
+      <td>${cbRO(p.tt)}</td>
+      <td>${cbRO(p.ti)}</td>
+      <td>${cbRO(p.negative)}</td>
+      <td>${cbRO(p.bc10)}</td>
+      <td>${cbRO(p.cd11)}</td>
+      <td>${cbRO(p.rr12)}</td>
+      <td>${cbRO(p.bc13)}</td>
+      <td>${cbRO(p.cd14)}</td>
+      <td>${cbRO(p.rr15)}</td>
+      <td>${cbRO(p.bc16)}</td>
+      <td>${cbRO(p.rr17)}</td>
+      <td class="fd-tb-registry">${p.registry||''}</td>
+      <td><input type="number" min="0" value="${p.tpt19}" disabled class="fd-num-input" style="width:50px"></td>
+      <td><input type="number" min="0" value="${p.tpt20}" disabled class="fd-num-input" style="width:50px"></td>
+      <td>${p.diag21}</td>
+      <td>${p.enrolled22}</td>
+      <td style="text-align:left;font-size:11px;color:#666;min-width:200px">${p.remarks||''}</td>
+    </tr>`).join('');
+  container.innerHTML=`
+    <div class="fd-toolbar">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="fd-count-badge">Total # of Patient: ${total}</div>
+        <div class="fd-progress-wrap">
+          <div class="fd-progress-label"><span>Collection Progress</span><span>${done} / ${total}</span></div>
+          <div class="fd-progress-bar-bg"><div class="fd-progress-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="overflow:auto">
+    <table class="fd-sputum-table">
+      <thead>
+        <tr>
+          <th class="fd-sticky fd-s1" rowspan="3" style="min-width:60px">No.</th>
+          <th class="fd-sticky fd-s2" rowspan="3" style="min-width:80px">Patient ID</th>
+          <th class="fd-sticky fd-s3" rowspan="3" style="min-width:120px">Patient Name</th>
+          <th class="fd-sticky fd-s4" rowspan="3" style="min-width:120px">Contact Number</th>
+          <th rowspan="3" style="min-width:160px">Home Address</th>
+          <th rowspan="3" style="min-width:80px">Sputum Collected (✓)</th>
+          <th rowspan="3" style="min-width:150px">Initial Reason if not Collected</th>
+          <th class="fd-group" colspan="2">BHW Visit</th>
+          <th class="fd-group" colspan="7">Diagnostic Testing</th>
+          <th class="fd-group" colspan="7">TB Cases Identified</th>
+          <th class="fd-group" colspan="2">Enrollment to TB Treatment</th>
+          <th rowspan="3" style="min-width:90px">TB Registry Number</th>
+          <th class="fd-group" colspan="2">Contacts Enrolled to TPT</th>
+          <th rowspan="3" style="min-width:80px"># Contacts Diagnosed with TB (21)</th>
+          <th rowspan="3" style="min-width:80px"># Contacts Diagnosed with TB Enrolled (22)</th>
+          <th rowspan="3" style="min-width:200px">Remarks</th>
+        </tr>
+        <tr>
+          <th rowspan="2" style="min-width:70px">BHW will visit patient (✓)</th>
+          <th rowspan="2" style="min-width:70px">Need transport subsidy to visit RHU (✓)</th>
+          <th rowspan="2" style="min-width:70px">Tested w/ GXpert (3a)</th>
+          <th rowspan="2" style="min-width:70px">Tested w/ DSSM (3b)</th>
+          <th class="fd-group" colspan="5">GXpert or DSSM Result – Positive</th>
+          <th rowspan="2" style="min-width:70px">Negative (9)</th>
+          <th rowspan="2" style="min-width:70px">BC DSTB (10)</th>
+          <th rowspan="2" style="min-width:70px">CD DSTB (11)</th>
+          <th rowspan="2" style="min-width:70px">RR DSTB (12)</th>
+          <th rowspan="2" style="min-width:70px">BC DSTB (13)</th>
+          <th rowspan="2" style="min-width:70px">CD DSTB (14)</th>
+          <th rowspan="2" style="min-width:70px">RR DSTB (15)</th>
+          <th rowspan="2" style="min-width:70px">BC DSTB Enrolled (16)</th>
+          <th rowspan="2" style="min-width:70px">RR DSTB Enrolled (17)</th>
+          <th rowspan="2" style="min-width:70px">5-14 y/o (19)</th>
+          <th rowspan="2" style="min-width:70px">15 y/o & above (20)</th>
+        </tr>
+        <tr>
+          <th class="fd-sub" style="min-width:60px">DSSM (4)</th>
+          <th class="fd-sub" style="min-width:60px">RR (5)</th>
+          <th class="fd-sub" style="min-width:60px">T (6)</th>
+          <th class="fd-sub" style="min-width:60px">TT (7)</th>
+          <th class="fd-sub" style="min-width:60px">TI (8)</th>
+        </tr>
+      </thead>
+      <tbody>${rows||'<tr><td colspan="30" style="padding:32px;color:#bbb;text-align:center">No patients in this form yet.</td></tr>'}</tbody>
+    </table>
+    </div>`;
+}
+
+function fdSetSputum(formId,i,field,val){
+  getSputumFormData(formId)[i][field]=val;
+  renderFdSputumTable(formId, document.getElementById('fd-inner'));
+}
+
+// ─── CONTACT TRACING TABLE ───
+function renderFdCtTable(formId, container){
+  const patients=getCtFormData(formId);
+  const total=patients.length;
+  const done=patients.filter(p=>p.tbCaseIdentified==='Yes'||p.enrolledTreatment==='Yes').length;
+  const pct=total?Math.round((done/total)*100):0;
+  const sel=(val,opts,i,field)=>`<select class="fd-yesno-select" ${fdEditing?'':'disabled'} onchange="fdSetCt(${formId},${i},'${field}',this.value)">${opts.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`;
+  const num=(val,i,field)=>`<input type="number" min="0" value="${val}" ${fdEditing?'':'disabled'} onchange="fdSetCt(${formId},${i},'${field}',+this.value)" class="fd-num-input" style="width:50px">`;
+  const txt=(val,i,field,w)=>`<input type="text" value="${val}" ${fdEditing?'':'disabled'} onchange="fdSetCt(${formId},${i},'${field}',this.value)" class="fd-text-input" style="width:${w||100}px">`;
+  const rows=patients.map((p,i)=>`
+    <tr>
+      <td class="fd-sticky fd-s1">${i+1}</td>
+      <td class="fd-sticky fd-s2" style="font-weight:600;color:#c0392b;font-size:11px">${p.registry}</td>
+      <td class="fd-sticky fd-s3" style="text-align:left;font-weight:500;font-size:12px">${p.name}</td>
+      <td class="fd-sticky fd-s4">${p.phone}</td>
+      <td style="text-align:left;font-size:11px;color:#666">${p.address}</td>
+      <td>${txt(p.dateVisit,i,'dateVisit',90)}</td>
+      <td>${sel(p.visitType,ctVisitTypes,i,'visitType')}</td>
+      <td>${sel(p.rhuContacted,ctYesNo,i,'rhuContacted')}</td>
+      <td>${sel(p.startedMed,ctYesNo,i,'startedMed')}</td>
+      <td>${sel(p.accompaniment,ctYesNo,i,'accompaniment')}</td>
+      <td>${num(p.hhCount,i,'hhCount')}</td>
+      <td>${num(p.hhSymptoms,i,'hhSymptoms')}</td>
+      <td>${num(p.hhTB,i,'hhTB')}</td>
+      <td>${sel(p.takingMed,ctYesNo,i,'takingMed')}</td>
+      <td>${sel(p.referralCards,ctYesNo,i,'referralCards')}</td>
+      <td>${num(p.tptTotal,i,'tptTotal')}</td>
+      <td>${num(p.tpt04,i,'tpt04')}</td>
+      <td>${num(p.tpt514,i,'tpt514')}</td>
+      <td>${num(p.tpt15,i,'tpt15')}</td>
+      <td><select class="fd-yesno-select" ${fdEditing?'':'disabled'} onchange="fdSetCt(${formId},${i},'tptReason',this.value)">${ctTptReasons.map(r=>`<option ${p.tptReason===r?'selected':''}>${r}</option>`).join('')}</select></td>
+      <td>${txt(p.enumerator,i,'enumerator',130)}</td>
+      <td>${sel(p.tbCaseIdentified,ctYesNo,i,'tbCaseIdentified')}</td>
+      <td>${sel(p.enrolledTreatment,ctYesNo,i,'enrolledTreatment')}</td>
+      <td>${num(p.contactsTPT,i,'contactsTPT')}</td>
+      <td><textarea rows="2" ${fdEditing?'':'disabled'} onchange="fdSetCt(${formId},${i},'remarks',this.value)" class="fd-textarea" style="width:190px;min-height:44px">${p.remarks||''}</textarea></td>
+    </tr>`).join('');
+  container.innerHTML=`
+    <div class="fd-toolbar">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="fd-count-badge">Total # of TB Patients: ${total}</div>
+        <div class="fd-progress-wrap">
+          <div class="fd-progress-label"><span>Tracing Progress</span><span>${done} / ${total}</span></div>
+          <div class="fd-progress-bar-bg"><div class="fd-progress-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="overflow:auto">
+    <table class="fd-sputum-table">
+      <thead>
+        <tr>
+          <th class="fd-sticky fd-s1" rowspan="2" style="min-width:50px">No.</th>
+          <th class="fd-sticky fd-s2" rowspan="2" style="min-width:100px">TB Registry Number</th>
+          <th class="fd-sticky fd-s3" rowspan="2" style="min-width:160px">TB Patient Name (Enrolled in TB DOTS)</th>
+          <th class="fd-sticky fd-s4" rowspan="2" style="min-width:120px">Patient's Phone Number</th>
+          <th rowspan="2" style="min-width:180px">Patient's Address (Base in Attendance Sheet)</th>
+          <th rowspan="2" style="min-width:100px">Date of Call or Home Visit</th>
+          <th rowspan="2" style="min-width:90px">Call or Home Visit?</th>
+          <th rowspan="2" style="min-width:80px">1. Has the RHU/CHO contacted you?</th>
+          <th rowspan="2" style="min-width:80px">Have you started medication?</th>
+          <th rowspan="2" style="min-width:80px">2. Do you have accompaniment to the RHU?</th>
+          <th rowspan="2" style="min-width:70px">3. How many people live in your household?</th>
+          <th rowspan="2" style="min-width:70px">4. How many HH members have symptoms?</th>
+          <th rowspan="2" style="min-width:70px">5. How many HH members have TB?</th>
+          <th rowspan="2" style="min-width:80px">If have, are they taking TB medication?</th>
+          <th rowspan="2" style="min-width:80px">6. Were referral cards given?</th>
+          <th rowspan="2" style="min-width:80px">7. If already, how many HH members enrolled in preventive therapy (TPT)?</th>
+          <th class="fd-group" colspan="3"># of HH members enrolled in preventive therapy (TPT)</th>
+          <th rowspan="2" style="min-width:180px">Reason why HH members not enrolled for TPT</th>
+          <th rowspan="2" style="min-width:150px">Enumerator Name</th>
+          <th rowspan="2" style="min-width:90px">TB Case Identified?</th>
+          <th rowspan="2" style="min-width:90px">Enrollment to TB Treatment</th>
+          <th rowspan="2" style="min-width:90px">Contacts Enrolled to TPT</th>
+          <th rowspan="2" style="min-width:200px">Remarks</th>
+        </tr>
+        <tr>
+          <th style="min-width:70px">0 to 4 years old</th>
+          <th style="min-width:70px">5 to 14 years old</th>
+          <th style="min-width:70px">15 years old and above</th>
+        </tr>
+      </thead>
+      <tbody>${rows||'<tr><td colspan="25" style="padding:32px;color:#bbb;text-align:center">No patients in this form yet.</td></tr>'}</tbody>
+    </table>
+    </div>`;
+}
+
+function fdSetCt(formId,i,field,val){
+  getCtFormData(formId)[i][field]=val;
+  renderFdCtTable(formId, document.getElementById('fd-inner'));
+}
+
+function exportFormDetail(){
+  const f=forms[fdCurrentFormId];
+  const rows=[['Form exported from CareLink TB ICM Portal — '+f.name]];
+  const cells=document.querySelectorAll('#fd-inner table tr');
+  cells.forEach(r=>rows.push(Array.from(r.querySelectorAll('th,td')).map(c=>c.textContent.trim())));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='form-'+f.name.replace(/\s+/g,'_')+'.csv';a.click();
+}
+
+/* ═══ PATIENT RECORDS ═══ */
+function renderRecords(filter=''){
+  const statusFilter=document.getElementById('record-filter')?.value||'all';
+  const allPatients=[];
+  programs.forEach(p=>p.patients.forEach(pt=>allPatients.push({...pt,program:p.name})));
+  let filtered=allPatients;
+  if(statusFilter!=='all')filtered=filtered.filter(p=>p.status===statusFilter);
+  if(filter)filtered=filtered.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())||p.address.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('records-tbody').innerHTML=filtered.length?filtered.map((p,i)=>`
+    <tr>
+      <td style="color:#888;font-weight:600">${i+1}</td>
+      <td><div class="rec-name">${p.name}</div></td>
+      <td>${p.age} / ${p.sex}</td>
+      <td><div class="rec-sub">${p.address}</div></td>
+      <td>${p.contact}</td>
+      <td style="font-size:12px;color:#888">${p.program}</td>
+      <td><span class="${p.status==='Presumptive TB'?'status-presump':'status-normal'}">${p.status}</span></td>
+      <td style="font-size:12px;color:#888">${p.dateReg}</td>
+    </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:40px;color:#bbb">No patients found.</td></tr>';
+}
+function filterRecords(val=''){renderRecords(typeof val==='string'?val:'');}
+function exportRecords(){
+  const allPatients=[];programs.forEach(p=>p.patients.forEach(pt=>allPatients.push({...pt,program:p.name})));
+  const rows=[['#','Name','Age','Sex','Address','Contact','Program','Status','Date Registered'],...allPatients.map((p,i)=>[i+1,p.name,p.age,p.sex,p.address,p.contact,p.program,p.status,p.dateReg])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='patient-records.csv';a.click();
+}
+
+/* ═══ INBOX ═══ */
+const inboxMsgs=[
+  {sender:'RHU MALINAO',subject:'Sputum Form Q1 Submitted',time:'10:00 AM · Apr 26, 2026',body:'Good morning, we have submitted the Sputum Collection Form Q1-2026 for your review. All presumptive TB patients have been documented accordingly. Please let us know if any corrections are needed. Thank you.'},
+  {sender:'PROVIDER – DREW RAMOS',subject:'Session Completed – Banga',time:'09:15 AM · Apr 26, 2026',body:'The ACF TB Program – Banga screening session has been completed. A total of 2 patients were registered, 1 of whom was flagged as Presumptive TB. Results are now reflected in the system. Please confirm receipt.'},
+];
+function openMsg(i){
+  const m=inboxMsgs[i];
+  document.getElementById('inbox-empty').style.display='none';
+  const v=document.getElementById('inbox-message-view');v.classList.add('visible');
+  document.getElementById('iv-subject').textContent=m.subject;
+  document.getElementById('iv-sender').textContent=m.sender;
+  document.getElementById('iv-time').textContent=m.time;
+  document.getElementById('iv-body').textContent=m.body;
+  document.querySelectorAll('.inbox-msg-item').forEach((el,idx)=>{el.classList.toggle('msg-active',idx===i);if(idx===i)el.querySelector('.unread-dot')?.remove();});
+}
+function switchTab(el){document.querySelectorAll('.inbox-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+let cpAttachments=[];
+function handleCpAttach(e){
+  Array.from(e.target.files).forEach(f=>{
+    cpAttachments.push(f.name);
+    const chip=document.createElement('div');
+    chip.className='compose-attach-chip';
+    chip.innerHTML=`${f.name} <button onclick="this.parentElement.remove();cpAttachments=cpAttachments.filter(a=>a!=='${f.name}')">✕</button>`;
+    document.getElementById('cp-attach-chips').appendChild(chip);
+  });
+  e.target.value='';
+}
+function openCompose(){
+  cpAttachments=[];
+  document.getElementById('cp-attach-chips').innerHTML='';
+  document.getElementById('cp-to').value='';
+  document.getElementById('cp-subject').value='';
+  document.getElementById('cp-body').value='';
+  document.getElementById('compose-popup').classList.add('visible');
+}
+function closeCompose(){
+  document.getElementById('compose-popup').classList.remove('visible');
+  cpAttachments=[];
+  document.getElementById('cp-attach-chips').innerHTML='';
+}
+function sendMsg(){
+  const to=document.getElementById('cp-to').value;
+  const subj=document.getElementById('cp-subject').value.trim();
+  const body=document.getElementById('cp-body').value.trim();
+  if(!to){showModal({type:'confirm',title:'No Recipient',body:'Please select a recipient.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  if(!subj||!body){showModal({type:'confirm',title:'Missing Fields',body:'Please fill in the subject and message.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  closeCompose();
+  document.getElementById('cp-to').value='';document.getElementById('cp-subject').value='';document.getElementById('cp-body').value='';
+  showModal({type:'success',title:'Message Sent!',body:`Your message "${subj}" has been sent to ${to}.`,buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+}
+
+/* ═══ SMS ═══ */
+function filterSmsP(q){document.querySelectorAll('#sms-pt-body tr').forEach(r=>{r.style.display=r.cells[0].textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+function sendSMS(){
+  const msg=document.getElementById('sms-msg').value.trim();
+  const checked=document.querySelectorAll('input[name="sms-p"]:checked');
+  if(!msg){document.getElementById('sms-msg').style.borderColor='#e74c3c';return;}
+  document.getElementById('sms-msg').style.borderColor='#e8e0e0';
+  if(!checked.length){showModal({type:'confirm',title:'No Patient Selected',body:'Please select at least one patient.',buttons:[{label:'OK',cls:'primary',action:closeModal}]});return;}
+  const names=Array.from(checked).map(cb=>cb.closest('tr').cells[0].textContent);
+  showModal({type:'confirm',title:'Confirm Send',body:`Send SMS to ${checked.length} patient(s): ${names.join(', ')}?`,buttons:[{label:'Cancel',cls:'secondary',action:closeModal},{label:'Send',cls:'primary',action:()=>{doSMS(msg,checked);closeModal();}}]});
+}
+function doSMS(msg,checked){
+  const now=new Date();
+  const ds=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const tbody=document.getElementById('sms-history');
+  checked.forEach(cb=>{
+    const name=cb.closest('tr').cells[0].textContent;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${name}</td><td>${msg}</td><td>${ds}</td><td><div class="status-delivered"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>Delivered</div></td>`;
+    tbody.prepend(tr);cb.checked=false;
+  });
+  document.getElementById('sms-msg').value='';
+}
+
+/* ═══ AVATAR ═══ */
+function updateAvatar(input){
+  if(!input.files[0]) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const el=document.getElementById('acct-avatar-el');
+    el.textContent='';
+    el.innerHTML=`<img src="${e.target.result}" alt="Avatar">`;
+    const topAvatar=document.getElementById('topbar-avatar');
+    if(topAvatar) topAvatar.innerHTML=`<img src="${e.target.result}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function saveAccountInfo(){
+  const name=document.getElementById('acct-fullname').value.trim()||'Maria L. Santos';
+  document.getElementById('acct-display-name').textContent=name;
+  const words=name.trim().split(/\s+/);
+  const initials=words.length>=2?(words[0][0]+words[words.length-1][0]).toUpperCase():name.slice(0,2).toUpperCase();
+  const av=document.getElementById('acct-avatar-el');
+  if(!av.querySelector('img')) av.textContent=initials;
+  showModal({type:'success',title:'Profile Updated',body:'Your account information has been saved successfully.',buttons:[{label:'OK',cls:'ok',action:closeModal}]});
+}
+
+/* INIT */
+renderDash();
+updateNotifBadge();
+</script>
+</body>
+</html>

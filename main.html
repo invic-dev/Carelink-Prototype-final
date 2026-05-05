@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareLink TB</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+        scroll-behavior: smooth;
+    }
+    :root {
+      --red: #d94f4f;
+      --red-dark: #b83c3c;
+      --red-light: #e87070;
+      --white: #ffffff;
+      --off-white: #f5f5f5;
+      --gray-100: #f0f0f0;
+      --gray-400: #9a9a9a;
+      --gray-600: #555;
+      --gray-800: #222;
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'DM Serif Display', serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--gray-800);
+      background: var(--white);
+    }
+
+    /* ── OVERLAY LOGIN MODAL ── */
+    #login-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn .2s ease;
+    }
+    #login-overlay.active { display: flex; }
+
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideUp { from { transform:translateY(24px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+    /* ── SHARED CARD ── */
+    .login-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 48px 44px 44px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.18);
+      animation: slideUp .28s ease;
+      position: relative;
+    }
+    .login-card .close-btn {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: none; border: none; cursor: pointer;
+      font-size: 22px; color: var(--gray-400);
+      line-height: 1; transition: color .15s;
+    }
+    .login-card .close-btn:hover { color: var(--gray-800); }
+
+    .login-logo {
+      width: 64px; height: 64px;
+      background: var(--red);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .login-logo svg { width: 36px; height: 36px; }
+
+    /* ── ROLE SELECTOR SCREEN ── */
+    .role-screen { display: block; }
+    .role-screen h2 {
+      font-size: 1.45rem; font-weight: 700;
+      text-align: center; margin-bottom: 6px;
+    }
+    .role-screen .subtitle {
+      text-align: center; color: var(--gray-600);
+      font-size: .9rem; margin-bottom: 32px;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .role-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px 16px 20px;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 14px;
+      background: var(--white);
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, transform .1s;
+      text-align: center;
+      font-family: var(--font-body);
+      width: 100%;
+      min-height: 140px;
+    }
+    .role-btn:hover {
+      border-color: var(--red);
+      box-shadow: 0 4px 20px rgba(217,79,79,0.12);
+      transform: translateY(-2px);
+      background: #fff8f8;
+    }
+    .role-btn:active { transform: translateY(0); }
+    .role-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: #fef0f0;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .role-icon svg { width: 26px; height: 26px; color: var(--red); }
+    .role-info { flex: 1; width: 100%; }
+    .role-label {
+      font-size: .9rem; font-weight: 700; color: var(--gray-800);
+      margin-bottom: 4px;
+    }
+    .role-desc { font-size: .72rem; color: var(--gray-400); line-height: 1.4; }
+    .role-arrow { display: none; }
+
+    /* ── LOGIN FORM SCREEN ── */
+    .form-screen { display: none; }
+    .form-screen.visible { display: block; }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: none; cursor: pointer;
+      color: var(--gray-600); font-size: .85rem; font-weight: 500;
+      font-family: var(--font-body);
+      margin-bottom: 24px; padding: 0;
+      transition: color .15s;
+    }
+    .back-btn:hover { color: var(--red); }
+    .back-btn svg { width: 16px; height: 16px; }
+
+    .form-screen .role-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #fef0f0; color: var(--red);
+      border-radius: 20px; padding: 5px 14px;
+      font-size: .78rem; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .form-screen .role-badge svg { width: 13px; height: 13px; }
+
+    .form-screen h2 {
+      font-size: 1.45rem; font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .form-screen .subtitle {
+      color: var(--gray-600); font-size: .9rem;
+      margin-bottom: 28px;
+    }
+
+    .field-label {
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--gray-800); margin-bottom: 8px; display: block;
+    }
+    .form-screen input[type="text"],
+    .form-screen input[type="password"] {
+      width: 100%;
+      border: 1.5px solid #ddd; border-radius: 10px;
+      padding: 14px 16px; font-family: var(--font-body);
+      font-size: .95rem; color: var(--gray-800);
+      outline: none; transition: border-color .2s; margin-bottom: 18px;
+    }
+    .form-screen input:focus { border-color: var(--red); }
+
+    .login-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .login-row label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .88rem; color: var(--gray-600); cursor: pointer;
+    }
+    .login-row input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--red); cursor: pointer;
+    }
+    .login-row a {
+      font-size: .88rem; color: var(--red); text-decoration: none; font-weight: 500;
+    }
+    .login-row a:hover { text-decoration: underline; }
+
+    .btn-signin {
+      width: 100%; background: var(--red); color: var(--white);
+      border: none; border-radius: 10px; padding: 15px;
+      font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background .2s, transform .1s;
+    }
+    .btn-signin:hover { background: var(--red-dark); }
+    .btn-signin:active { transform: scale(.98); }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #eee;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      height: 64px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; color: var(--gray-800);
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px;
+      background: var(--red);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-icon svg { width: 20px; height: 20px; }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 32px;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--gray-600);
+      font-size: .92rem; font-weight: 500;
+      transition: color .15s;
+    }
+    
+    .nav-links a:hover { color: var(--gray-800); }
+
+    .btn-login {
+      background: var(--red);
+      color: var(--white);
+      border: none; border-radius: 8px;
+      padding: 10px 22px;
+      font-family: var(--font-body);
+      font-size: .88rem; font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-login:hover { background: var(--red-dark); }
+
+    /* ── HERO / SLIDESHOW ── */
+    .hero {
+      position: relative;
+      min-height: 520px;
+      display: flex; align-items: flex-end;
+      padding: 72px 64px 64px;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    /* Slideshow slides */
+    .slideshow {
+      position: absolute; inset: 0;
+      z-index: 0;
+    }
+
+    .slide {
+      position: absolute; inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+    .slide.active { opacity: 1; }
+
+    /* Dark gradient overlay on top of every slide */
+    .slide::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.35) 100%);
+    }
+
+    /* Dot indicators */
+    .slide-dots {
+      position: absolute;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 8px;
+      z-index: 2;
+    }
+    .slide-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.45);
+      cursor: pointer;
+      border: none;
+      transition: background .3s, transform .3s;
+    }
+    .slide-dot.active {
+      background: var(--white);
+      transform: scale(1.25);
+    }
+
+    /* SLIDESHOW IMG DITO TANGA */
+    .slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      transform-origin: center center;
+    }
+    
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+
+    .hero-eyebrow {
+      font-size: .85rem; color: rgba(255,255,255,.75);
+      letter-spacing: .04em; margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6vw, 5rem);
+      color: var(--white);
+      line-height: 1.08;
+      margin-bottom: 24px;
+    }
+
+    .hero-divider {
+      width: 60px; height: 3px;
+      background: var(--red);
+      margin-bottom: 24px;
+    }
+
+    .hero-desc {
+      font-size: 1rem; line-height: 1.75;
+      color: rgba(255,255,255,.85);
+      max-width: 580px;
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      background: var(--red);
+      padding: 80px 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .about-text h2 {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+
+    .about-text p {
+      color: rgba(255,255,255,.88);
+      line-height: 1.8;
+      font-size: .97rem;
+      margin-bottom: 28px;
+    }
+
+    .about-features {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .about-features li {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--white);
+      font-size: .95rem;
+      font-weight: 500;
+    }
+
+    .about-features li::before {
+      content: '';
+      display: inline-flex;
+      width: 22px; height: 22px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.5);
+      flex-shrink: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8l3.5 3.5L13 4.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: 14px; background-repeat: no-repeat; background-position: center;
+    }
+
+    /* STRAIGHT TO  */
+      /* .about-photos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;          
+        padding: 8px;       
+        overflow: visible;  
+      } */
+
+        /* ── ABOUT PHOTOS: stagger layout ── */
+    .about-photos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding: 20px 10px;        /* padding so stagger doesn't clip */
+      align-items: start;
+      overflow: visible;          /* must be visible for stagger to show */
+    }
+
+    .photo-wrap {
+      border-radius: 16px;
+      overflow: hidden;           /* clips the zoom inside each photo */
+      transition: box-shadow .3s ease;
+    }
+
+    .photo-wrap:hover {
+      box-shadow: 0 12px 32px rgba(0,0,0,.22);
+    }
+
+    /* Stagger offsets */
+    .photo-wrap:nth-child(1) { margin-top: 30px; }
+    .photo-wrap:nth-child(2) { margin-top: 10px;    }
+    .photo-wrap:nth-child(3) { margin-top: 10px; }
+    .photo-wrap:nth-child(4) { margin-top: -10px; }
+
+    .photo-wrap img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+      filter: brightness(.88);
+      transition: transform .5s ease, filter .35s ease;
+    }
+
+    .photo-wrap img:hover {
+      transform: scale(1.07);
+      filter: brightness(1.02);
+    }
+
+    /* ── WORKFLOW ── */
+    .workflow {
+      padding: 88px 64px;
+      background: var(--white);
+    }
+
+    .workflow-header { text-align: center; margin-bottom: 16px; }
+    .workflow-header h2 {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      color: var(--gray-800);
+    }
+    .workflow-sub {
+      text-align: center;
+      color: var(--gray-600);
+      margin-bottom: 56px;
+      font-size: .97rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+
+    .step {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 10px;
+      padding: 16px 8px;
+    }
+
+    .step-num {
+      width: 28px; height: 28px;
+      background: var(--red);
+      color: var(--white);
+      border-radius: 50%;
+      font-size: .75rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .step-icon {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 1.5px solid #e8e8e8;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--white);
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+    .step-icon svg { width: 26px; height: 26px; color: var(--red); }
+
+    .step h4 {
+      font-size: .82rem; font-weight: 600; color: var(--gray-800);
+      line-height: 1.3;
+    }
+
+    .step p {
+      font-size: .75rem; color: var(--gray-600); line-height: 1.5;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--gray-800);
+      padding: 28px 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    footer span {
+      color: rgba(255,255,255,.6);
+      font-size: .85rem;
+    }
+
+    .footer-socials { display: flex; gap: 12px; }
+    .footer-socials a {
+      width: 42px; height: 42px;
+      border: 1.5px solid rgba(255,255,255,.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.7);
+      text-decoration: none;
+      transition: border-color .15s, color .15s;
+    }
+    .footer-socials a:hover { border-color: var(--white); color: var(--white); }
+    .footer-socials svg { width: 18px; height: 18px; }
+
+    
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .hero { padding: 56px 28px 48px; }
+      .about { grid-template-columns: 1fr; padding: 56px 28px; gap: 40px; }
+      .workflow { padding: 56px 28px; }
+      .steps-grid { grid-template-columns: repeat(4, 1fr); }
+      footer { padding: 24px 28px; }
+      .login-card { margin: 16px; padding: 36px 28px 32px; }
+    }
+    @media (max-width: 600px) {
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+
+    /* ══════════════════════════════════════════════════
+       ENHANCEMENT STYLES — added on top of existing CSS
+       ══════════════════════════════════════════════════ */
+
+    /* ── NAVBAR: scrolled state ── */
+    nav.scrolled {
+      background: rgba(255,255,255,0.98);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.09);
+      border-bottom-color: transparent;
+    }
+    nav { transition: background .3s, box-shadow .3s; }
+
+    /* ── NAV LINKS: animated underline indicator ── */
+    .nav-links a {
+      position: relative;
+      padding-bottom: 3px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--red);
+      border-radius: 2px;
+      transition: width .25s ease;
+    }
+    .nav-links a:hover::after,
+    .nav-links a.active-link::after { width: 100%; }
+    .nav-links a.active-link { color: var(--red); }
+
+    /* ── LOGIN BUTTON: enhanced hover ── */
+    .btn-login {
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 2px 8px rgba(217,79,79,.2);
+    }
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(217,79,79,.35);
+    }
+    .btn-login:active { transform: scale(.97); }
+
+    /* ── MODAL: smooth open/close ── */
+    #login-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    #login-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+      display: flex;
+    }
+    #login-overlay .login-card {
+      transform: translateY(20px) scale(.97);
+      transition: transform .28s cubic-bezier(.34,1.26,.64,1), opacity .25s ease;
+      opacity: 0;
+    }
+    #login-overlay.active .login-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* ── FORM SCREEN: slide-in transition ── */
+    .form-screen {
+      animation: none;
+    }
+    .form-screen.visible {
+      display: block;
+      animation: formSlideIn .25s cubic-bezier(.34,1.26,.64,1);
+    }
+    @keyframes formSlideIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── INPUT: enhanced focus ring ── */
+    .form-screen input[type="text"],
+    .form-screen input[type="password"] {
+      box-shadow: none;
+      margin-bottom: 6px; /* tighter — error messages sit below */
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-screen input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(217,79,79,.12);
+    }
+    .form-screen input.input-error {
+      border-color: #e74c3c;
+      box-shadow: 0 0 0 3px rgba(231,76,60,.1);
+      animation: shake .35s ease;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-5px); }
+      40%,80%  { transform: translateX(5px); }
+    }
+    .field-error {
+      font-size: .75rem;
+      color: #e74c3c;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-error.visible { display: flex; }
+
+    /* ── SIGN IN BUTTON: loading state ── */
+    .btn-signin {
+      position: relative;
+      overflow: hidden;
+      transition: background .2s, transform .15s, box-shadow .2s, opacity .2s;
+    }
+    .btn-signin:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(217,79,79,.35);
+    }
+    .btn-signin:active { transform: scale(.98); box-shadow: none; }
+    .btn-signin.loading { opacity: .75; pointer-events: none; }
+    .btn-signin .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      position: absolute; right: 16px; top: 50%; margin-top: -9px;
+    }
+    .btn-signin.loading .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SLIDESHOW: Ken Burns pan effect on active slide ── */
+    .slide.active img {
+      animation: kenBurns 8s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1)   translate(0,0); }
+      to   { transform: scale(1.06) translate(-1%, -1%); }
+    }
+    /* Slide progress bar */
+    .slide-progress {
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px;
+      background: var(--red);
+      width: 0%;
+      z-index: 3;
+      transition: width linear;
+    }
+
+    /* ── HERO CONTENT: entrance animation ── */
+    .hero-content {
+      animation: heroEnter .9s .2s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes heroEnter {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SCROLL REVEAL: sections fade/slide in ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity .65s ease, transform .65s cubic-bezier(.22,.68,0,1.2);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+
+    /* ── WORKFLOW STEPS: hover highlight ── */
+    .step {
+      border-radius: 14px;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      cursor: default;
+    }
+    .step:hover {
+      background: var(--off-white);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.07);
+    }
+    .step:hover .step-icon {
+      border-color: var(--red);
+      box-shadow: 0 0 0 4px rgba(217,79,79,.1);
+    }
+    .step:hover .step-num {
+      transform: scale(1.15);
+    }
+    .step-num {
+      transition: transform .2s;
+    }
+    .step-icon {
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .step-icon svg {
+      transition: color .2s;
+    }
+    .step:hover .step-icon svg {
+      color: var(--red-dark);
+    }
+
+    /* ── FOOTER SOCIALS: enhanced hover ── */
+    .footer-socials a {
+      transition: border-color .2s, color .2s, transform .2s, background .2s;
+    }
+    .footer-socials a:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(217,79,79,.1);
+      transform: translateY(-3px);
+    }
+
+    /* ── FORGOT PASSWORD SCREENS ── */
+    .fp-screen { display: none; }
+    .fp-screen.visible { display: block; animation: formSlideIn .25s cubic-bezier(.34,1.26,.64,1); }
+
+    .fp-screen h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .fp-screen .subtitle { color: var(--gray-600); font-size: .9rem; margin-bottom: 28px; }
+
+    .fp-screen input[type="email"],
+    .fp-screen input[type="text"],
+    .fp-screen input[type="password"] {
+      width: 100%;
+      border: 1.5px solid #ddd; border-radius: 10px;
+      padding: 14px 16px; font-family: var(--font-body);
+      font-size: .95rem; color: var(--gray-800);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 6px;
+      box-sizing: border-box;
+    }
+    .fp-screen input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217,79,79,.12); }
+    .fp-screen input.input-error { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,.1); animation: shake .35s ease; }
+
+    .btn-fp {
+      width: 100%; background: var(--red); color: var(--white);
+      border: none; border-radius: 10px; padding: 15px;
+      font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s;
+      margin-top: 10px; position: relative; overflow: hidden;
+    }
+    .btn-fp:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(217,79,79,.35); }
+    .btn-fp:active { transform: scale(.98); }
+    .btn-fp.loading { opacity: .75; pointer-events: none; }
+    .btn-fp .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; position: absolute; right: 16px; top: 50%; margin-top: -9px; }
+    .btn-fp.loading .spinner { display: block; }
+
+    /* OTP input group */
+    .otp-group {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 6px;
+    }
+    .otp-group input {
+      width: 52px !important; height: 58px;
+      text-align: center; font-size: 1.4rem; font-weight: 700;
+      border: 1.5px solid #ddd; border-radius: 10px;
+      font-family: var(--font-body); color: var(--gray-800);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 0 !important;
+      padding: 0 !important;
+    }
+    .otp-group input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217,79,79,.12); }
+    .otp-group input.input-error { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,.1); }
+
+    .resend-row {
+      text-align: center; margin: 14px 0 4px;
+      font-size: .85rem; color: var(--gray-600);
+    }
+    .resend-row a { color: var(--red); text-decoration: none; font-weight: 500; cursor: pointer; }
+    .resend-row a:hover { text-decoration: underline; }
+    .resend-row a.disabled { color: var(--gray-400); pointer-events: none; }
+
+    .fp-email-display {
+      display: inline-block; font-weight: 600; color: var(--gray-800);
+    }
+
+    /* Password strength bar */
+    .pw-strength-bar {
+      height: 4px; border-radius: 4px; background: #eee;
+      margin: 6px 0 14px; overflow: hidden;
+    }
+    .pw-strength-fill {
+      height: 100%; border-radius: 4px; width: 0%;
+      transition: width .3s, background .3s;
+    }
+
+    .pw-match-msg { font-size: .75rem; margin-bottom: 10px; display: none; }
+    .pw-match-msg.show { display: block; }
+    .pw-match-msg.ok { color: #27ae60; }
+    .pw-match-msg.err { color: #e74c3c; }
+
+    .success-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #eafaf1; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .success-icon svg { width: 32px; height: 32px; color: #27ae60; }
+
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN OVERLAY ── -->
+<div id="login-overlay">
+  <div class="login-card">
+    <button class="close-btn" id="close-login-btn" aria-label="Close">✕</button>
+
+    <div class="login-logo">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="2,18 8,18 12,8 16,26 20,14 24,22 28,18 34,18"
+          stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- SCREEN 1: Role Selection -->
+    <div class="role-screen" id="role-screen">
+      <h2>Welcome to CareLink TB</h2>
+      <p class="subtitle">Select your account type to continue</p>
+
+      <div class="role-grid">
+
+        <button class="role-btn" onclick="selectRole('icm')">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div class="role-info">
+            <div class="role-label">Login as ICM</div>
+            <div class="role-desc">International Care Ministries — program coordination & monitoring</div>
+          </div>
+          <div class="role-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </button>
+
+        <button class="role-btn" onclick="selectRole('rhu')">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div class="role-info">
+            <div class="role-label">Login as RHU</div>
+            <div class="role-desc">Rural Health Unit — patient management, sputum & contact tracing</div>
+          </div>
+          <div class="role-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </button>
+
+        <button class="role-btn" onclick="selectRole('provider')">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+          </div>
+          <div class="role-info">
+            <div class="role-label">Login as Provider</div>
+            <div class="role-desc">X-ray & diagnostic service provider — handles registration</div>
+          </div>
+          <div class="role-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </button>
+          
+        <button class="role-btn" onclick="selectRole('admin')">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      <polyline points="16 3 18 5 22 1"/>
+    </svg>
+  </div>
+  <div class="role-info">
+    <div class="role-label">Login as Admin</div>
+    <div class="role-desc">System administrator — manage accounts, & archive programs</div>
+  </div>
+  <div class="role-arrow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+</button>
+
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Login Form (shared, role-aware) -->
+    <div class="form-screen" id="form-screen">
+      <button class="back-btn" id="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+
+      <div class="role-badge" id="form-role-badge">
+        <svg id="form-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="form-badge-label"></span>
+      </div>
+
+      <h2 id="form-title">Sign In</h2>
+      <p class="subtitle" id="form-subtitle">Enter your credentials to access your portal</p>
+
+      <label class="field-label" for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username" autocomplete="username" />
+      <div class="field-error" id="username-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your username.
+      </div>
+
+      <label class="field-label" for="password" style="margin-top:6px;">Password</label>
+      <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" />
+      <div class="field-error" id="password-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your password.
+      </div>
+
+      <div class="login-row">
+        <label><input type="checkbox" id="keep-signed" /> Keep me signed in</label>
+        <a href="#" id="forgot-pw-link">Forgot password?</a>
+      </div>
+
+      <button class="btn-signin" id="signin-btn">Sign in<div class="spinner"></div></button>
+    </div>
+
+    <!-- SCREEN 3: Forgot Password — Enter Gmail -->
+    <div class="fp-screen" id="fp-email-screen">
+      <button class="back-btn" id="fp-back-to-login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Sign In
+      </button>
+      <h2>Forgot Password</h2>
+      <p class="subtitle">Enter your Gmail address and we'll send you a 6-digit OTP to reset your password.</p>
+      <label class="field-label" for="fp-email">Gmail Address</label>
+      <input type="email" id="fp-email" placeholder="yourname@gmail.com" />
+      <div class="field-error" id="fp-email-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="fp-email-error-msg">Please enter a valid Gmail address.</span>
+      </div>
+      <button class="btn-fp" id="fp-send-otp-btn">Send OTP<div class="spinner"></div></button>
+    </div>
+
+    <!-- SCREEN 4: OTP Verification -->
+    <div class="fp-screen" id="fp-otp-screen">
+      <button class="back-btn" id="fp-back-to-email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <h2>Enter OTP</h2>
+      <p class="subtitle">We sent a 6-digit code to <span class="fp-email-display" id="fp-email-shown"></span>. Enter it below.</p>
+      <div class="otp-group" id="otp-group">
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" />
+      </div>
+      <div class="field-error" id="fp-otp-error" style="justify-content:center;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="fp-otp-error-msg">Incorrect OTP. Please try again.</span>
+      </div>
+      <div class="resend-row">Didn't receive it? <a id="fp-resend-link">Resend OTP</a> <span id="fp-resend-timer" style="display:none;">in <strong id="fp-countdown">60</strong>s</span></div>
+      <button class="btn-fp" id="fp-verify-otp-btn">Verify OTP<div class="spinner"></div></button>
+    </div>
+
+    <!-- SCREEN 5: Change Password -->
+    <div class="fp-screen" id="fp-newpw-screen">
+      <h2>Set New Password</h2>
+      <p class="subtitle">Choose a strong new password for your account.</p>
+      <label class="field-label" for="fp-newpw">New Password</label>
+      <input type="password" id="fp-newpw" placeholder="Enter new password" />
+      <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-strength-fill"></div></div>
+      <label class="field-label" for="fp-confirmpw">Confirm Password</label>
+      <input type="password" id="fp-confirmpw" placeholder="Re-enter new password" />
+      <div class="pw-match-msg" id="pw-match-msg"></div>
+      <div class="field-error" id="fp-newpw-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="fp-newpw-error-msg">Passwords do not match.</span>
+      </div>
+      <button class="btn-fp" id="fp-save-pw-btn">Save New Password<div class="spinner"></div></button>
+    </div>
+
+    <!-- SCREEN 6: Success -->
+    <div class="fp-screen" id="fp-success-screen">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 style="text-align:center;">Password Reset!</h2>
+      <p class="subtitle" style="text-align:center;">Your password has been updated successfully. You can now sign in with your new password.</p>
+      <button class="btn-fp" id="fp-back-to-signin-btn">Back to Sign In</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="2,18 8,18 12,8 16,26 20,14 24,22 28,18 34,18"
+          stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    CareLink TB
+  </a>
+
+  <div class="nav-links">
+    <a href="#about">About CareLink</a>
+    <a href="#workflow">CareLink Workflow</a>
+    <button class="btn-login" id="nav-login-btn">Log in</button>
+  </div>
+</nav>
+
+<!-- ── HERO / SLIDESHOW ── -->
+<section class="hero">
+
+  <div class="slideshow" id="heroSlideshow">
+
+    <div class="slide active">
+      <img src="slideshow_1.png" alt="Slide 1" />
+    </div>
+    <div class="slide">
+      <img src="slideshow_2.png" alt="Slide 1" />
+    </div>
+    <div class="slide">
+      <img src="slideshow_3.png" alt="Slide 1" />
+    </div>
+    <div class="slide">
+      <img src="slideshow_4.png" alt="Slide 1" />
+    </div>
+    <div class="slide">
+      <img src="slideshow_5.png" alt="Slide 1" />
+    </div>
+    
+  </div>
+
+  <!-- Prev / Next arrows -->
+  <button class="slide-arrow prev" id="slide-prev" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+  </button>
+  <button class="slide-arrow next" id="slide-next" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </button>
+
+  <!-- Slide progress bar -->
+  <div class="slide-progress" id="slideProgress"></div>
+
+  <!-- Dot indicators (auto-generated by JS) -->
+  <div class="slide-dots" id="slideDots"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Connecting People. Supporting Care. Saving Lives.</p>
+    <h1>CareLink TB</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">
+      A centralized digital platform designed to support tuberculosis screening, diagnostic follow-ups, and six-month treatment monitoring for communities served by International Care Ministries, Rural Health Units, and partner X-ray service provider.
+    </p>
+  </div><!-- end .hero-content -->
+
+</section><!-- end .hero -->
+
+<!-- ── ABOUT ── -->
+<section class="about" id="about">
+  <div class="about-text reveal">
+    <h2>About CareLink</h2>
+    <p>
+      CareLink TB helps organize the entire TB management process, ensuring no patient falls through the cracks. By digitizing the workflow from community screening to treatment completion, we improve the efficiency and accuracy of the Active Case Finding program.
+    </p>
+    <ul class="about-features">
+      <li>Centralized patient registration</li>
+      <li>Real-time flagging of suspicious cases</li>
+      <li>Digital diagnostic assessment</li>
+      <li>Tracking patient treatment progress</li>
+    </ul>
+  </div>
+
+  <div class="about-photos reveal reveal-delay-2">
+  <div class="photo-wrap">
+    <img src="1.jpg" alt="Healthcare workers" />
+  </div>
+  <div class="photo-wrap">
+    <img src="2.jpg" alt="Patient consultation" />
+  </div>
+  <div class="photo-wrap">
+    <img src="3.jpg" alt="Community screening" />
+  </div>
+  <div class="photo-wrap">
+    <img src="4.jpg" alt="Medical check" />
+  </div>
+</div>
+</section>
+
+<!-- ── WORKFLOW ── -->
+<section class="workflow" id="workflow">
+  <div class="workflow-header reveal">
+    <h2>CareLink Workflow</h2>
+  </div>
+  <p class="workflow-sub reveal reveal-delay-1">Our end-to-end digital solution tracks every step of the TB management process.</p>
+
+  <div class="steps-grid reveal reveal-delay-2">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
+      <h4>Community Screening</h4>
+      <p>Teams conduct door-to-door or community-based screenings.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <h4>Patient Registration</h4>
+      <p>Digital registration of all screened individuals.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <h4>Suspicious Case Flagging</h4>
+      <p>Automated flagging of presumptive TB cases for follow-up.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+      <h4>Diagnostic Assessment</h4>
+      <p>RHU staff perform X-ray, Sputum, and GeneXpert tests.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <h4>TB Confirmation</h4>
+      <p>Physician evaluation and final diagnostic confirmation.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/>
+        </svg>
+      </div>
+      <h4>Treatment Monitoring</h4>
+      <p>Six-month structured medication and follow-up tracking.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </div>
+      <h4>Program Monitoring</h4>
+      <p>ICM coordinators track performance across municipalities.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>© 2026 CareLink TB</span>
+  <div class="footer-socials">
+    <a href="https://cdn.nba.com/headshots/nba/latest/1040x760/1642355.png" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+    </a>
+    <a href="https://www.tagaloglang.com/ux/wp-content/uploads/2019/03/awra-birgela.jpg" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+    <a href="https://cdn.nba.com/headshots/nba/latest/1040x760/1642355.png" aria-label="YouTube">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.96-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════
+   CARELINK TB — Landing Page  |  Enhanced Vanilla JS
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── ROLE CONFIG ─────────────────────────────────────── */
+var roleConfig = {
+  icm: {
+    label: 'ICM',
+    title: 'ICM Portal Sign In',
+    subtitle: 'International Care Ministries — program coordination & monitoring',
+    redirect: 'ICM_Portal.html',
+    icon: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
+  },
+  rhu: {
+    label: 'RHU',
+    title: 'RHU Portal Sign In',
+    subtitle: 'Rural Health Unit — patient management & contact tracing',
+    redirect: 'RHU_portal.html',
+    icon: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+  },
+  provider: {
+    label: 'Provider',
+    title: 'Provider Portal Sign In',
+    subtitle: 'X-ray & diagnostic service provider — results and referrals',
+    redirect: 'PROVIDER_portal.html',
+    icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>'
+  },
+  admin: {
+    label: 'Admin',
+    title: 'Admin Portal Sign In',
+    subtitle: 'System administrator — manage accounts, programs & platform settings',
+    redirect: 'ADMIN_portal.html',
+    icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><polyline points="16 3 18 5 22 1"/>'
+  }
+};
+
+var currentRole = null;
+
+/* ─── DOM REFS ────────────────────────────────────────── */
+var overlay      = document.getElementById('login-overlay');
+var loginCard    = overlay.querySelector('.login-card');
+var roleScreen   = document.getElementById('role-screen');
+var formScreen   = document.getElementById('form-screen');
+var usernameEl   = document.getElementById('username');
+var passwordEl   = document.getElementById('password');
+var usernameErr  = document.getElementById('username-error');
+var passwordErr  = document.getElementById('password-error');
+var signinBtn    = document.getElementById('signin-btn');
+var navLoginBtn  = document.getElementById('nav-login-btn');
+var closeLoginBtn= document.getElementById('close-login-btn');
+var backBtn      = document.getElementById('back-btn');
+var navEl        = document.querySelector('nav');
+var navLinks     = document.querySelectorAll('.nav-links a[href^="#"]');
+var slideProgress= document.getElementById('slideProgress');
+
+/* ─────────────────────────────────────────────────────── */
+/*  LOGIN MODAL                                            */
+/* ─────────────────────────────────────────────────────── */
+
+/** Open the login modal with smooth animation */
+function openLogin() {
+  overlay.style.display = 'flex';
+  /* Allow display to apply, then trigger transitions */
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      overlay.classList.add('active');
+    });
+  });
+  document.body.style.overflow = 'hidden';
+  showRoleScreen();
+}
+
+/** Close the login modal with smooth animation */
+function closeLogin() {
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
+  /* Hide after transition */
+  setTimeout(function() {
+    overlay.style.display = 'none';
+    showRoleScreen(); /* reset for next open */
+  }, 280);
+}
+
+/** Show role selector, hide login form */
+function showRoleScreen() {
+  roleScreen.style.display = 'block';
+  formScreen.classList.remove('visible');
+  formScreen.style.display = 'none';
+  // Hide any fp screens
+  ['fp-email-screen','fp-otp-screen','fp-newpw-screen','fp-success-screen'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.classList.remove('visible'); el.style.display = 'none'; }
+  });
+  clearErrors();
+  usernameEl.value = '';
+  passwordEl.value = '';
+  currentRole = null;
+}
+
+/** Transition to login form for a given role */
+function selectRole(role) {
+  currentRole = role;
+  var cfg = roleConfig[role];
+
+  document.getElementById('form-badge-label').textContent = cfg.label;
+  document.getElementById('form-badge-icon').innerHTML = cfg.icon;
+  document.getElementById('form-title').textContent = cfg.title;
+  document.getElementById('form-subtitle').textContent = cfg.subtitle;
+  signinBtn.childNodes[0].textContent = 'Sign in as ' + cfg.label;
+
+  roleScreen.style.display = 'none';
+  clearErrors();
+  formScreen.style.display = 'block';
+  formScreen.classList.add('visible');
+  /* Small delay so animation fires after display change */
+  setTimeout(function() { usernameEl.focus(); }, 50);
+}
+
+/** Go back to role selection */
+function goBack() {
+  formScreen.classList.remove('visible');
+  setTimeout(function() {
+    roleScreen.style.display = 'block';
+    clearErrors();
+  }, 50);
+}
+
+/* ── Validation ── */
+
+function clearErrors() {
+  [usernameEl, passwordEl].forEach(function(inp) { inp.classList.remove('input-error'); });
+  [usernameErr, passwordErr].forEach(function(el) { el.classList.remove('visible'); });
+}
+
+function showFieldError(inputEl, errorEl) {
+  inputEl.classList.add('input-error');
+  errorEl.classList.add('visible');
+}
+
+/** Handle sign-in with validation, loading state & redirect */
+function handleSignIn() {
+  clearErrors();
+  var u = usernameEl.value.trim();
+  var p = passwordEl.value.trim();
+  var valid = true;
+
+  if (!u) { showFieldError(usernameEl, usernameErr); valid = false; }
+  if (!p) { showFieldError(passwordEl, passwordErr); valid = false; }
+  if (!valid) return;
+
+  /* Loading state */
+  var btnText = signinBtn.childNodes[0];
+  var origText = btnText.textContent;
+  signinBtn.classList.add('loading');
+  btnText.textContent = 'Signing in…';
+
+  /* Save "remember me" */
+  if (document.getElementById('keep-signed').checked) {
+    localStorage.setItem('cl_remembered_role', currentRole);
+    localStorage.setItem('cl_remembered_user', u);
+  }
+
+  /* Simulate network delay then redirect */
+  setTimeout(function() {
+    var cfg = roleConfig[currentRole];
+    if (cfg && cfg.redirect) {
+      window.location.href = cfg.redirect;
+    } else {
+      signinBtn.classList.remove('loading');
+      btnText.textContent = origText;
+      alert('Redirect for ' + (cfg ? cfg.label : 'unknown') + ' not configured yet.');
+    }
+  }, 900);
+}
+
+/* ── Clear field error on input ── */
+usernameEl.addEventListener('input', function() {
+  this.classList.remove('input-error');
+  usernameErr.classList.remove('visible');
+});
+passwordEl.addEventListener('input', function() {
+  this.classList.remove('input-error');
+  passwordErr.classList.remove('visible');
+});
+
+/* ── Submit on Enter key ── */
+[usernameEl, passwordEl].forEach(function(inp) {
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleSignIn();
+  });
+});
+
+/* ── Role button clicks (event delegation on role-grid) ── */
+document.querySelector('.role-grid').addEventListener('click', function(e) {
+  var btn = e.target.closest('.role-btn');
+  if (!btn) return;
+  var role = btn.dataset.role;
+  if (role) selectRole(role);
+});
+
+/* ── Wire data-role onto role buttons ── */
+(function() {
+  var roles = ['icm','rhu','provider','admin'];
+  var btns = document.querySelectorAll('.role-btn');
+  btns.forEach(function(btn, i) {
+    if (roles[i]) btn.dataset.role = roles[i];
+  });
+})();
+
+/* ── Event Listeners: open / close / back ── */
+navLoginBtn.addEventListener('click', openLogin);
+closeLoginBtn.addEventListener('click', closeLogin);
+backBtn.addEventListener('click', goBack);
+signinBtn.addEventListener('click', handleSignIn);
+
+/* Close on overlay backdrop click */
+overlay.addEventListener('click', function(e) {
+  if (e.target === overlay) closeLogin();
+});
+
+/* Close on ESC key */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && overlay.classList.contains('active')) closeLogin();
+});
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  SLIDESHOW                                              */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+  var slides       = document.querySelectorAll('.slide');
+  var dotsContainer= document.getElementById('slideDots');
+  var prevBtn      = document.getElementById('slide-prev');
+  var nextBtn      = document.getElementById('slide-next');
+  var current      = 0;
+  var timer;
+  var INTERVAL     = 5000; /* ms per slide */
+
+  /* Build dot buttons */
+  slides.forEach(function(_, i) {
+    var dot = document.createElement('button');
+    dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    dot.addEventListener('click', function() { goTo(i); });
+    dotsContainer.appendChild(dot);
+  });
+
+  /** Animate slide transition */
+  function goTo(index) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (index + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    animateProgress();
+    resetTimer();
+  }
+
+  /** Animate the progress bar */
+  function animateProgress() {
+    if (!slideProgress) return;
+    slideProgress.style.transition = 'none';
+    slideProgress.style.width = '0%';
+    /* Force reflow */
+    slideProgress.getBoundingClientRect();
+    slideProgress.style.transition = 'width ' + INTERVAL + 'ms linear';
+    slideProgress.style.width = '100%';
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(function() { goTo(current + 1); }, INTERVAL);
+  }
+
+  /* Arrow buttons */
+  prevBtn.addEventListener('click', function() { goTo(current - 1); });
+  nextBtn.addEventListener('click', function() { goTo(current + 1); });
+
+  /* Pause on hover */
+  document.querySelector('.hero').addEventListener('mouseenter', function() { clearInterval(timer); slideProgress.style.transition = 'none'; });
+  document.querySelector('.hero').addEventListener('mouseleave', function() { resetTimer(); animateProgress(); });
+
+  /* Expose for legacy calls */
+  window.moveSlide = function(dir) { goTo(current + dir); };
+
+  animateProgress();
+  resetTimer();
+})();
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  NAVBAR — sticky style + active link on scroll          */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+  var sections = ['about','workflow'].map(function(id) {
+    return { id: id, el: document.getElementById(id) };
+  }).filter(function(s) { return s.el; });
+
+  function onScroll() {
+    /* Sticky style */
+    if (window.scrollY > 40) {
+      navEl.classList.add('scrolled');
+    } else {
+      navEl.classList.remove('scrolled');
+    }
+
+    /* Active nav link highlighting */
+    var current = '';
+    sections.forEach(function(s) {
+      var rect = s.el.getBoundingClientRect();
+      if (rect.top <= 120) current = s.id;
+    });
+    navLinks.forEach(function(link) {
+      var href = link.getAttribute('href').replace('#','');
+      link.classList.toggle('active-link', href === current);
+    });
+
+
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll(); /* Run once on load */
+})();
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  SCROLL REVEAL — Intersection Observer                  */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+  var revealEls = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    /* Fallback: show everything immediately */
+    revealEls.forEach(function(el) { el.classList.add('visible'); });
+    return;
+  }
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target); /* Fire once */
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealEls.forEach(function(el) { observer.observe(el); });
+})();
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  HERO PARALLAX — subtle on scroll                       */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+  var hero = document.querySelector('.hero');
+  var slideshow = document.querySelector('.slideshow');
+  if (!hero || !slideshow) return;
+
+  window.addEventListener('scroll', function() {
+    var scrolled = window.scrollY;
+    var heroH = hero.offsetHeight;
+    if (scrolled > heroH) return; /* Only within hero */
+    /* Move background up slightly for depth */
+    var offset = (scrolled * 0.3).toFixed(1);
+    slideshow.style.transform = 'translateY(' + offset + 'px)';
+  }, { passive: true });
+})();
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  SMOOTH SCROLL for navbar links (belt + braces)         */
+/* ─────────────────────────────────────────────────────── */
+navLinks.forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    var target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+
+/* ─────────────────────────────────────────────────────── */
+/*  FORGOT PASSWORD FLOW                                   */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+
+  /* --- Hardcoded demo OTP --- */
+  var DEMO_OTP = '123456';
+  var fpEmailValue = '';
+  var resendTimer = null;
+
+  /* --- Screen references --- */
+  var formScreen    = document.getElementById('form-screen');
+  var fpEmailScreen = document.getElementById('fp-email-screen');
+  var fpOtpScreen   = document.getElementById('fp-otp-screen');
+  var fpNewpwScreen = document.getElementById('fp-newpw-screen');
+  var fpSuccessScreen = document.getElementById('fp-success-screen');
+
+  var fpScreens = [fpEmailScreen, fpOtpScreen, fpNewpwScreen, fpSuccessScreen];
+
+  function showFpScreen(screen) {
+    // Hide formScreen using its own class pattern
+    formScreen.classList.remove('visible');
+    formScreen.style.display = 'none';
+    // Hide all fp screens
+    fpScreens.forEach(function(s) {
+      s.classList.remove('visible');
+      s.style.display = 'none';
+    });
+
+    if (screen === formScreen) {
+      // Restore formScreen with its own pattern
+      formScreen.style.display = '';
+      formScreen.classList.add('visible');
+    } else {
+      screen.style.display = 'block';
+      screen.getBoundingClientRect(); // force reflow for animation
+      screen.classList.add('visible');
+    }
+  }
+
+  /* --- Open forgot password from login form --- */
+  document.getElementById('forgot-pw-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('fp-email').value = '';
+    document.getElementById('fp-email-error').classList.remove('visible');
+    showFpScreen(fpEmailScreen);
+  });
+
+  /* --- Back: email screen → login form --- */
+  document.getElementById('fp-back-to-login').addEventListener('click', function() {
+    showFpScreen(formScreen);
+  });
+
+  /* --- Send OTP --- */
+  document.getElementById('fp-send-otp-btn').addEventListener('click', function() {
+    var emailInput = document.getElementById('fp-email');
+    var emailErr   = document.getElementById('fp-email-error');
+    var emailErrMsg = document.getElementById('fp-email-error-msg');
+    var val = emailInput.value.trim();
+
+    emailInput.classList.remove('input-error');
+    emailErr.classList.remove('visible');
+
+    if (!val) {
+      emailInput.classList.add('input-error');
+      emailErrMsg.textContent = 'Please enter your Gmail address.';
+      emailErr.classList.add('visible');
+      return;
+    }
+    // Basic gmail validation
+    if (!/^[^\s@]+@gmail\.com$/i.test(val)) {
+      emailInput.classList.add('input-error');
+      emailErrMsg.textContent = 'Please enter a valid Gmail address (must end in @gmail.com).';
+      emailErr.classList.add('visible');
+      return;
+    }
+
+    fpEmailValue = val;
+    var btn = this;
+    btn.classList.add('loading');
+
+    setTimeout(function() {
+      btn.classList.remove('loading');
+      // Show OTP screen
+      document.getElementById('fp-email-shown').textContent = fpEmailValue;
+      // Clear OTP inputs
+      document.querySelectorAll('.otp-input').forEach(function(inp) {
+        inp.value = '';
+        inp.classList.remove('input-error');
+      });
+      document.getElementById('fp-otp-error').classList.remove('visible');
+      showFpScreen(fpOtpScreen);
+      document.querySelectorAll('.otp-input')[0].focus();
+      startResendTimer();
+    }, 900);
+  });
+
+  /* --- OTP keyboard navigation --- */
+  document.getElementById('otp-group').addEventListener('input', function(e) {
+    var inp = e.target;
+    if (!inp.classList.contains('otp-input')) return;
+    inp.value = inp.value.replace(/[^0-9]/g, '').slice(-1);
+    if (inp.value && inp.nextElementSibling && inp.nextElementSibling.classList.contains('otp-input')) {
+      inp.nextElementSibling.focus();
+    }
+  });
+
+  document.getElementById('otp-group').addEventListener('keydown', function(e) {
+    var inp = e.target;
+    if (!inp.classList.contains('otp-input')) return;
+    if (e.key === 'Backspace' && !inp.value && inp.previousElementSibling && inp.previousElementSibling.classList.contains('otp-input')) {
+      inp.previousElementSibling.focus();
+    }
+  });
+
+  /* --- Back: OTP screen → email screen --- */
+  document.getElementById('fp-back-to-email').addEventListener('click', function() {
+    clearResendTimer();
+    showFpScreen(fpEmailScreen);
+  });
+
+  /* --- Verify OTP --- */
+  document.getElementById('fp-verify-otp-btn').addEventListener('click', function() {
+    var inputs = document.querySelectorAll('.otp-input');
+    var otp = '';
+    inputs.forEach(function(i) { otp += i.value; });
+
+    var otpErr = document.getElementById('fp-otp-error');
+    var otpErrMsg = document.getElementById('fp-otp-error-msg');
+    inputs.forEach(function(i) { i.classList.remove('input-error'); });
+    otpErr.classList.remove('visible');
+
+    if (otp.length < 6) {
+      inputs.forEach(function(i) { if (!i.value) i.classList.add('input-error'); });
+      otpErrMsg.textContent = 'Please enter all 6 digits.';
+      otpErr.classList.add('visible');
+      return;
+    }
+
+    var btn = this;
+    btn.classList.add('loading');
+
+    setTimeout(function() {
+      btn.classList.remove('loading');
+      if (otp === DEMO_OTP) {
+        clearResendTimer();
+        // Reset new password fields
+        document.getElementById('fp-newpw').value = '';
+        document.getElementById('fp-confirmpw').value = '';
+        document.getElementById('pw-strength-fill').style.width = '0%';
+        document.getElementById('pw-strength-fill').style.background = '';
+        document.getElementById('pw-match-msg').className = 'pw-match-msg';
+        document.getElementById('fp-newpw-error').classList.remove('visible');
+        showFpScreen(fpNewpwScreen);
+      } else {
+        inputs.forEach(function(i) { i.classList.add('input-error'); });
+        otpErrMsg.textContent = 'Incorrect OTP. Please try again. (Demo: use 123456)';
+        otpErr.classList.add('visible');
+      }
+    }, 700);
+  });
+
+  /* --- Password strength indicator --- */
+  document.getElementById('fp-newpw').addEventListener('input', function() {
+    var val = this.value;
+    var fill = document.getElementById('pw-strength-fill');
+    var score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    var pct = (score / 4) * 100;
+    var colors = ['', '#e74c3c', '#e67e22', '#f1c40f', '#27ae60'];
+    fill.style.width = pct + '%';
+    fill.style.background = colors[score] || '#eee';
+    checkMatch();
+  });
+
+  document.getElementById('fp-confirmpw').addEventListener('input', checkMatch);
+
+  function checkMatch() {
+    var pw  = document.getElementById('fp-newpw').value;
+    var cpw = document.getElementById('fp-confirmpw').value;
+    var msg = document.getElementById('pw-match-msg');
+    if (!cpw) { msg.className = 'pw-match-msg'; return; }
+    if (pw === cpw) {
+      msg.textContent = '✓ Passwords match';
+      msg.className = 'pw-match-msg show ok';
+    } else {
+      msg.textContent = '✗ Passwords do not match';
+      msg.className = 'pw-match-msg show err';
+    }
+  }
+
+  /* --- Save new password --- */
+  document.getElementById('fp-save-pw-btn').addEventListener('click', function() {
+    var pw  = document.getElementById('fp-newpw').value;
+    var cpw = document.getElementById('fp-confirmpw').value;
+    var err = document.getElementById('fp-newpw-error');
+    var errMsg = document.getElementById('fp-newpw-error-msg');
+    err.classList.remove('visible');
+
+    if (!pw) {
+      errMsg.textContent = 'Please enter a new password.';
+      err.classList.add('visible');
+      document.getElementById('fp-newpw').classList.add('input-error');
+      return;
+    }
+    if (pw.length < 6) {
+      errMsg.textContent = 'Password must be at least 6 characters.';
+      err.classList.add('visible');
+      document.getElementById('fp-newpw').classList.add('input-error');
+      return;
+    }
+    if (pw !== cpw) {
+      errMsg.textContent = 'Passwords do not match.';
+      err.classList.add('visible');
+      document.getElementById('fp-confirmpw').classList.add('input-error');
+      return;
+    }
+
+    var btn = this;
+    btn.classList.add('loading');
+    setTimeout(function() {
+      btn.classList.remove('loading');
+      showFpScreen(fpSuccessScreen);
+    }, 800);
+  });
+
+  /* --- Success → back to sign in --- */
+  document.getElementById('fp-back-to-signin-btn').addEventListener('click', function() {
+    showFpScreen(formScreen);
+  });
+
+  /* --- Resend OTP timer --- */
+  function startResendTimer() {
+    var link = document.getElementById('fp-resend-link');
+    var timerEl = document.getElementById('fp-resend-timer');
+    var countEl = document.getElementById('fp-countdown');
+    var secs = 60;
+    link.classList.add('disabled');
+    timerEl.style.display = 'inline';
+    countEl.textContent = secs;
+    clearResendTimer();
+    resendTimer = setInterval(function() {
+      secs--;
+      countEl.textContent = secs;
+      if (secs <= 0) {
+        clearResendTimer();
+        link.classList.remove('disabled');
+        timerEl.style.display = 'none';
+      }
+    }, 1000);
+  }
+
+  function clearResendTimer() {
+    if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+  }
+
+  document.getElementById('fp-resend-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    if (this.classList.contains('disabled')) return;
+    document.querySelectorAll('.otp-input').forEach(function(i) { i.value = ''; i.classList.remove('input-error'); });
+    document.getElementById('fp-otp-error').classList.remove('visible');
+    document.querySelectorAll('.otp-input')[0].focus();
+    startResendTimer();
+  });
+
+})();
+
+/* ─────────────────────────────────────────────────────── */
+/*  INIT: restore remembered role if present               */
+/* ─────────────────────────────────────────────────────── */
+(function() {
+  var remembered = localStorage.getItem('cl_remembered_role');
+  var rememberedUser = localStorage.getItem('cl_remembered_user');
+  if (remembered && rememberedUser && roleConfig[remembered]) {
+    /* Quietly pre-fill — user still needs to click Log In */
+    document.getElementById('keep-signed').checked = true;
+  }
+})();
+
+</script>
+</body>
+</html>
